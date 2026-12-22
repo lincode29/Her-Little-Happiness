@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Her Little Happiness – Your Self-Care & Happy Space</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="lock">
+<div id="intro"><div><p class="chip">Welcome ♡</p><div class="iname">Aulia Shafira</div><p>presents</p><h1>Her Little Happiness</h1><p class="lead" style="margin:0 auto 22px">Your Self-Care &amp; Happy Space</p><button class="btn" id="enter">Masuk ke Happy Space 🌸</button></div></div>
+<div id="pbar"></div>
+<header class="nav">
+  <a class="logo" href="#home">🌸 Her Little Happiness</a>
+  <nav id="menu"><button data-go="home">Home</button><button data-go="kesehatan">Kesehatan</button><button data-go="mood">Mood</button><button data-go="selfcare">Self-Care</button><button data-go="pesan">Pesan</button><button data-go="games">Games</button><button data-go="edukasi">Edukasi</button><button type="button" id="navClosing">Penutup</button></nav>
+  <button class="ib" id="theme" aria-label="Ganti mode terang/gelap">🌙</button>
+  <button class="ib" id="burger" aria-label="Buka menu">☰</button>
+</header>
+
+<main>
+<div id="gbar" class="gbar" hidden><button class="btn ghost sm" id="back">← Kembali</button><button class="btn ghost sm" id="homeBtn">🏠 Home</button><b id="gTitle"></b></div>
+<section id="home" data-g="home" class="hero"><div class="wrap hgrid">
+  <div>
+    <p class="chip" id="dateLine"></p>
+    <p class="mini">Dibuat dengan ♡ oleh <b>Derlin for Bidadari</b></p>
+    <h1>Welcome to Your Little Happy Place ♡</h1>
+    <p class="lead">A little space to care for yourself, understand your feelings, and find your happiness.</p>
+    <p class="greet" id="greet"></p>
+    <p class="cheer" id="cheer" aria-live="polite"></p>
+    <div class="row"><a class="btn" href="#hub">Start Your Self-Care Journey</a><button class="btn ghost" id="heroNew">Semangat baru ✨</button></div>
+    <div class="card aff"><small>Daily affirmation</small><p id="dailyAff"></p></div>
+  </div>
+  <div class="art" aria-hidden="true"><div class="blob"><span class="big">🌷</span><i>🦋</i><i>🎀</i><i>☁️</i><i>⭐</i><i>💗</i><i>🌸</i></div></div>
+</div></section>
+
+<section id="hub" data-g="home" class="sec"><div class="wrap"><h2>Pilih bagianmu <small>Ketuk tombol untuk membuka</small></h2><div class="hubg">
+<button class="gcard" data-go="kesehatan"><span>🩺</span><b>Kesehatan</b><small>Health Corner · Period Care · Saran Kesehatan Lengkap</small></button>
+<button class="gcard" data-go="mood"><span>💗</span><b>Mood &amp; Emosi</b><small>Mood Booster · Mood Solutions · Bad Mood · Quiz</small></button>
+<button class="gcard" data-go="selfcare"><span>🌷</span><b>Self-Care &amp; Jurnal</b><small>Self-Care Ideas · Checklist · Jurnal Kecilku · Diary</small></button>
+<button class="gcard" data-go="pesan"><span>💌</span><b>Pesan &amp; Quotes</b><small>Happiness Generator · Jar · Compliments · Quotes</small></button>
+<button class="gcard" data-go="games"><span>🎮</span><b>Games &amp; Relax</b><small>Emoji · Math · English · Garden · Relax</small></button>
+<button class="gcard" data-go="edukasi"><span>📚</span><b>Edukasi &amp; Progress</b><small>Girl Talk · My Happy Progress</small></button>
+</div></div></section>
+<section id="health" data-g="kesehatan" class="sec"><div class="wrap">
+  <h2>Health Corner <small>Tips kesehatan perempuan</small></h2>
+  <p class="sub">Tips ringan untuk ketidaknyamanan sehari-hari. Ini informasi umum, bukan diagnosis atau pengganti pemeriksaan tenaga kesehatan.</p>
+  <div class="tabs" id="hTabs"></div>
+  <div class="card" id="hBox"></div>
+</div></section>
+
+<section id="period" data-g="kesehatan" class="sec alt"><div class="wrap">
+  <h2>Period Care <small>Teman saat haid ♡</small></h2>
+  <p class="note">🔒 Datamu hanya tersimpan di perangkat ini (penyimpanan lokal) dan bisa dihapus kapan saja. Prediksi hanyalah perkiraan, bukan diagnosis. Haid setiap orang bisa berbeda.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>Period Tracker</h3>
+      <div class="calh"><button class="ib" id="prev" aria-label="Bulan sebelumnya">‹</button><b id="calT"></b><button class="ib" id="next" aria-label="Bulan berikutnya">›</button></div>
+      <div class="cal" id="cal"></div>
+      <p class="leg"><span class="d per"></span>Haid <span class="d pred"></span>Perkiraan <span class="d tod"></span>Hari ini</p>
+      <p class="pred" id="pred"></p>
+      <p class="mini">Ketuk tanggal untuk mengisinya sebagai hari pertama di diary.</p>
+    </div>
+    <div class="card">
+      <h3>My Period Diary</h3>
+      <label>Hari pertama<input type="date" id="pS"></label>
+      <label>Hari terakhir (boleh dikosongkan dulu)<input type="date" id="pE"></label>
+      <fieldset><legend>Gejala yang dirasakan</legend><div id="syms" class="chips"></div></fieldset>
+      <label>Tingkat kenyamanan: <b id="comV">3</b>/5<input type="range" id="com" min="1" max="5" value="3"></label>
+      <label>Mood<select id="pM"></select></label>
+      <label>Catatan pribadi<textarea id="pN" rows="3" placeholder="Hari ini aku merasa..."></textarea></label>
+      <button class="btn" id="pSave">Simpan catatan</button>
+    </div>
+  </div>
+  <div class="card"><h3>Riwayat diary</h3><div id="perList"></div><button class="btn ghost sm" id="perDel">Hapus semua data haid</button></div>
+  <div class="grid3">
+    <div class="card pk"><h3>🔥 Saat tidak nyaman</h3><ul>
+      <li>Kompres hangat di perut (jangan terlalu panas)</li><li>Minum air putih yang cukup</li><li>Istirahat yang cukup</li><li>Peregangan ringan jika terasa nyaman</li><li>Makan makanan bergizi</li><li>Kurangi aktivitas bila tubuhmu butuh istirahat</li></ul></div>
+    <div class="card pk"><h3>🌙 Mood saat haid</h3><p>Hormon naik-turun selama siklus dan bisa memengaruhi suasana hati. Itu wajar, tapi bukan satu-satunya penyebab: tidur, stres, dan hal lain juga berpengaruh.</p><ul>
+      <li>Jangan menyalahkan diri sendiri</li><li>Beri waktu untuk beristirahat</li><li>Lakukan hal kecil yang menyenangkan</li><li>Jangan memaksakan diri</li><li>Ceritakan perasaanmu pada orang tepercaya</li></ul></div>
+    <div class="card pk"><h3>🎒 Period Emergency Kit</h3><div id="kit"></div></div>
+  </div>
+  <div class="card warn"><h3>🩺 Kapan perlu ke tenaga kesehatan?</h3><p>Pertimbangkan periksa jika: nyeri sangat hebat hingga mengganggu aktivitas atau tidak membaik, pendarahan sangat banyak (pembalut penuh kurang dari 2 jam), haid lebih dari 7 hari, pingsan atau sangat pusing, siklus sangat tidak teratur, tidak haid 3 bulan berturut-turut padahal biasanya teratur, atau ada pendarahan di luar jadwal haid.</p></div>
+</div></section>
+
+<section id="healthplus" data-g="kesehatan" class="sec"><div class="wrap">
+  <h2>Saran Kesehatan Lengkap <small>Kebiasaan sehat sehari-hari</small></h2>
+  <p class="sub">Ketuk topik untuk membuka. Ini informasi umum untuk edukasi, bukan diagnosis, dan tidak menggantikan pemeriksaan tenaga kesehatan.</p>
+  <div class="card c"><h3>💧 Water Tracker</h3><p class="mini">Patokan umum sekitar 8 gelas per hari. Kebutuhanmu bisa lebih banyak saat cuaca panas atau banyak bergerak.</p><div class="bar"><i id="wBar"></i></div><p id="wTxt"></p><div id="wCups" class="cups"></div><div class="row cen"><button class="btn" id="wAdd">+ 1 gelas</button><button class="btn ghost" id="wSub">− 1</button></div></div>
+  <div id="hp"></div>
+  <div class="card warn"><h3>🚨 Tanda bahaya: segera cari bantuan medis</h3><ul><li>Nyeri dada atau sesak napas berat</li><li>Pingsan, kejang, atau kebingungan mendadak</li><li>Lemah satu sisi tubuh, wajah miring, atau bicara pelo</li><li>Pendarahan hebat yang tidak berhenti</li><li>Nyeri perut hebat mendadak</li><li>Demam tinggi disertai leher kaku atau ruam</li><li>Muncul pikiran untuk menyakiti diri</li></ul><p>Hubungi orang terdekat dan layanan darurat setempat (nomor darurat nasional: 112) atau segera ke IGD terdekat.</p></div>
+</div></section>
+
+<section id="mood" data-g="mood" class="sec"><div class="wrap">
+  <h2>Mood Booster <small>Make your day better!</small></h2>
+  <div class="grid2">
+    <div class="card"><h3>Mood Check-In</h3><p class="mini">Bagaimana perasaanmu sekarang? Semua perasaan valid.</p><div class="moods" id="moods"></div><div class="result" id="moodRes">Pilih satu mood untuk melihat ide kecil yang cocok ♡</div></div>
+    <div class="card c"><h3>Random Happiness Generator</h3><div class="result" id="happyRes">Tekan tombol di bawah untuk satu ide kecil.</div><button class="btn" id="happyBtn">Make Me Happy!</button></div>
+    <div class="card c"><h3>Daily Affirmation</h3><div class="result" id="affRes">I am enough.</div><button class="btn" id="affBtn">Afirmasi baru 💗</button></div>
+    <div class="card c"><h3>Happiness Jar</h3><div class="jar" id="jar">🫙</div><div class="result" id="jarRes">Isi toples ini dengan pesan manis untukmu.</div><button class="btn" id="jarBtn">Pick a Little Happiness</button></div>
+  </div>
+  <div class="card"><h3>Little Happiness Challenge</h3><p class="mini">Tandai yang sempat kamu lakukan hari ini. Tidak ada yang wajib.</p><div class="bar"><i id="chBar"></i></div><p class="mini" id="chTxt"></p><div id="ch"></div></div>
+</div></section>
+
+<section id="badmood" data-g="mood" class="sec alt"><div class="wrap">
+  <h2>Bye Bye Bad Mood <small>Tips saat perasaan sedang berat</small></h2>
+  <p class="sub">Bad mood bukan salahmu. Penyebabnya bisa banyak: lelah, kurang tidur, stres, masalah relasi, atau perubahan hormon. Jangan otomatis menganggap semuanya karena haid.</p>
+  <div class="card" id="bmx"></div><div class="grid3" id="bmGrid" hidden></div>
+  <div class="card c"><h3>What Should I Do Right Now?</h3><label>Aku sedang merasa...<select id="nowSel"></select></label><div class="result" id="nowRes">Pilih perasaanmu, lalu tekan tombol.</div><button class="btn" id="nowBtn">Beri aku saran</button></div>
+  <div class="card warn"><p>Jika rasa sedih atau cemas berlangsung lama, mengganggu aktivitas, atau muncul pikiran untuk menyakiti diri, segera bicara dengan orang dewasa tepercaya atau psikolog/dokter, dan hubungi layanan darurat setempat bila kamu merasa tidak aman.</p></div>
+</div></section>
+
+<section id="selfcare" data-g="selfcare" class="sec"><div class="wrap">
+  <h2>Self-Care Corner <small>Love yourself more</small></h2>
+  <div class="grid2">
+    <div class="card"><h3>Daily Self-Care Checklist</h3><div class="bar"><i id="clBar"></i></div><p class="mini" id="clTxt"></p><div id="cl"></div></div>
+    <div class="card"><h3>Self-Care Ideas</h3><p class="mini">Ketuk satu untuk mendapat cara kecil mencobanya.</p><div class="chips" id="ideas"></div><div class="result" id="ideaRes">Pilih satu ide ♡</div></div>
+  </div>
+  <div class="card" style="display:none"><h3>My Little Journal</h3><div id="jForm"></div><div class="row"><button class="btn" id="jSave">Simpan jurnal</button><button class="btn ghost" id="jClear">Kosongkan isian</button></div><h4>Catatan tersimpan</h4><div id="jList"></div></div>
+</div></section>
+
+<section id="diary" data-g="selfcare" class="sec alt"><div class="wrap">
+  <h2>My Diary <small>Tempat bercerita yang aman</small></h2>
+  <p class="note">🔒 Diary tersimpan hanya di perangkat ini dan bisa kamu edit atau hapus kapan saja.</p>
+  <div class="grid2">
+    <div class="card"><h3>Tulis diary</h3>
+      <label>Judul<input type="text" id="dT" maxlength="80" placeholder="Judul hari ini"></label>
+      <label>Tanggal<input type="date" id="dD"></label>
+      <label>Mood<select id="dM"></select></label>
+      <label>Ceritamu <small class="mini" id="dWc"></small><textarea id="dX" rows="8" placeholder="Dear diary..."></textarea></label>
+      <div class="row"><button class="btn" id="dSave">Simpan diary</button><button class="btn ghost" id="dNew">Tulisan baru</button><button class="btn ghost" id="dIdea">💡 Ide menulis</button></div>
+      <p class="mini" id="dIdeaTx"></p>
+    </div>
+    <div class="card"><h3>Diary-ku</h3><label>Cari<input type="text" id="dQ" placeholder="Cari judul atau isi..."></label><div id="dList"></div><button class="btn ghost sm" id="dAll">Hapus semua diary</button></div>
+  </div>
+</div></section>
+
+<section id="girltalk" data-g="edukasi" class="sec alt"><div class="wrap">
+  <h2>Girl Talk <small>Edukasi perempuan</small></h2>
+  <p class="sub">Informasi umum yang ramah dan tidak menghakimi. Untuk kondisi pribadimu, selalu bisa tanya dokter atau bidan.</p>
+  <div class="card" id="gtx"></div><h3 style="margin:26px 0 12px">Panduan dasar</h3><div id="gt"></div>
+</div></section>
+
+<section id="fun" data-g="games" class="sec"><div class="wrap">
+  <h2>Little Fun Corner <small>Area hiburan</small></h2>
+  <div class="grid2">
+    <div class="card"><h3>What Kind of Self-Care Girl Are You?</h3><div id="quiz"></div></div>
+    <div class="card c"><h3>Cute Compliments & Surprise</h3><div class="result" id="cmpRes">Kamu layak disayang hari ini.</div><div class="row cen"><button class="btn" id="cmpBtn">Pujian manis</button><button class="btn ghost" id="surBtn">🎁 Surprise</button></div></div>
+    <div class="card"><h3>Tebak Emoji</h3><p class="mini" id="egScore"></p><div class="result" id="egQ"></div><div class="row cen" id="egOpt"></div></div>
+    <div class="card c"><h3>Mini Memory Game</h3><p class="mini" id="memInfo"></p><div class="mem" id="mem"></div><button class="btn ghost sm" id="memNew">Main lagi</button></div>
+    <div class="card c"><h3>Virtual Flower Garden</h3><div class="garden" id="garden"></div><div class="row cen"><button class="btn" id="plant">🌱 Tanam bunga</button><button class="btn ghost" id="clearG">Kosongkan</button></div></div>
+    <div class="card c"><h3>Song Mood & Daily Quote</h3><label>Moodku<select id="songSel"></select></label><div class="result" id="songRes">Pilih mood untuk vibe musik.</div><div class="result q" id="quoteRes"></div><button class="btn ghost" id="quoteBtn">Quote baru</button></div>
+  </div>
+</div></section>
+
+<section id="moodgames" data-g="games" class="sec alt"><div class="wrap">
+  <h2>Mood Boost Games <small>Main sebentar, senyum lebih lebar</small></h2>
+  <div class="grid2">
+    <div class="card c"><h3>💗 Heart Catcher</h3><p class="mini" id="hcInfo">Tangkap hati sebanyak mungkin dalam 20 detik.</p><div class="arena" id="hcArena"></div><button class="btn" id="hcStart">Mulai</button></div>
+    <div class="card c"><h3>🎴 Kindness Cards</h3><p class="mini">Pilih satu kartu untuk pesan manis hari ini.</p><div class="kcards" id="kcBox"></div><button class="btn ghost sm" id="kcNew">Kocok ulang</button></div>
+    <div class="card c"><h3>🎨 Color Your Mood</h3><div class="pal" id="pal"></div><div class="pix" id="pix"></div><div class="row cen"><button class="btn ghost sm" id="pixRnd">Acak ceria</button><button class="btn ghost sm" id="pixClr">Bersihkan</button></div></div>
+  </div>
+</div></section>
+
+<section id="stress" data-g="games" class="sec"><div class="wrap">
+  <h2>Stress Relief Games <small>Pelan-pelan, rileks dulu</small></h2>
+  <div class="grid2">
+    <div class="card c"><h3>🫧 Bubble Pop</h3><p class="mini" id="bubN"></p><div class="bubs" id="bub"></div><button class="btn ghost sm" id="bubNew">Gelembung baru</button></div>
+    <div class="card c"><h3>🌬️ Breathing Bubble</h3><p class="mini">Tarik napas 4 detik, tahan 4 detik, hembuskan 6 detik. Berhenti jika kamu merasa pusing.</p><div class="breath" id="bc">🌸</div><p><b id="bt">Siap saat kamu siap</b></p><p class="mini" id="bCnt"></p><button class="btn" id="bGo">Mulai bernapas</button></div>
+    <div class="card c"><h3>🎈 Release Your Worry</h3><p class="mini">Tulis satu kekhawatiran, lalu lepaskan. Tulisan ini tidak disimpan.</p><textarea id="wrT" rows="2" maxlength="80" placeholder="Aku khawatir tentang..."></textarea><div class="sky" id="wrSky"></div><button class="btn" id="wrGo">Lepaskan 🎈</button><p class="mini" id="wrMsg"></p></div>
+    <div class="card"><h3>🌿 Grounding 5-4-3-2-1</h3><p class="mini">Saat cemas, perhatikan sekelilingmu:</p><label class="chk"><input type="checkbox"><span>5 hal yang kamu lihat</span></label><label class="chk"><input type="checkbox"><span>4 hal yang bisa kamu sentuh</span></label><label class="chk"><input type="checkbox"><span>3 hal yang kamu dengar</span></label><label class="chk"><input type="checkbox"><span>2 hal yang kamu cium</span></label><label class="chk"><input type="checkbox"><span>1 hal yang kamu rasakan di mulut</span></label></div>
+  </div>
+</div></section>
+
+<section id="progress" data-g="edukasi" class="sec alt"><div class="wrap">
+  <h2>My Happy Progress <small>Langkah kecil tetap berarti</small></h2>
+  <p class="sub">Tidak ada mood yang buruk dan tidak ada hari yang gagal. Ini hanya catatan perjalananmu.</p>
+  <div class="grid3" id="stats"></div>
+  <div class="grid2">
+    <div class="card"><h3>Mood History</h3><div id="moodHist"></div></div>
+    <div class="card"><h3>Kalender Self-Care</h3><div class="calh"><b id="scT"></b></div><div class="cal" id="scCal"></div><p class="mini">Titik 🌸 = hari kamu merawat diri dengan cara apa pun.</p></div>
+  </div>
+  <div class="card"><h3>Catatan terbaru</h3><div id="recent"></div></div>
+</div></section>
+
+<section id="gmenu" data-g="menu" class="sec"></section>
+<section id="sc" data-g="x" class="sec"><div class="wrap"><h2>Self-Care Ideas<small>Ide merawat diri yang realistis dan hemat</small></h2><div class="card" id="scx"></div></div></section>
+<section id="solusi" data-g="x" class="sec"><div class="wrap"><h2>Mood Solutions<small>Saran untuk berbagai suasana hati</small></h2><div class="card" id="sol"></div></div></section>
+<section id="quizsec" data-g="x" class="sec"><div class="wrap"><h2>What Kind of Self-Care Girl Are You?<small>Hanya untuk hiburan dan refleksi diri</small></h2><div class="card" id="qz"></div></div></section>
+<section id="jurnal" data-g="x" class="sec"><div class="wrap"><h2>Jurnal Kecilku<small>Diary pribadi dengan mood tracker</small></h2><div class="card" id="jn"></div></div></section>
+<section id="gen" data-g="x" class="sec"><div class="wrap"><h2>Random Happiness Generator<small>Pesan yang dipilih dengan sepenuh hati</small></h2><div class="card c" id="dk-gen"></div></div></section>
+<section id="jarsec" data-g="x" class="sec"><div class="wrap"><h2>Happiness Jar<small>Ambil satu kertas kecil</small></h2><div class="card c" id="dk-jar"></div></div></section>
+<section id="cmp" data-g="x" class="sec"><div class="wrap"><h2>Cute Compliments &amp; Surprise<small>Pujian manis dan kejutan kecil</small></h2><div class="card c" id="dk-cmp"></div></div></section>
+<section id="qt" data-g="x" class="sec"><div class="wrap"><h2>Quotes Corner<small>Kutipan untuk hari-harimu</small></h2><div class="card c" id="dk-qt"></div></div></section>
+<section id="emoji" data-g="x" class="sec"><div class="wrap"><h2>Emoji Guessing Game<small>Tebak arti emoji</small></h2><div class="card c" id="gm-emoji"></div></div></section>
+<section id="math" data-g="x" class="sec"><div class="wrap"><h2>Math Games<small>Fun Math Challenge</small></h2><div class="card c" id="gm-math"></div></div></section>
+<section id="english" data-g="x" class="sec"><div class="wrap"><h2>English Games<small>Let's Play English!</small></h2><div class="card c" id="gm-english"></div></div></section>
+<section id="gardensec" data-g="x" class="sec"><div class="wrap"><h2>Virtual Garden<small>Tanam, rawat, dan hias tamanmu</small></h2><div id="gd"></div></div></section>
+<section id="pgejala" data-g="x" class="sec"><div class="wrap"><h2>Cek Gejala Haid<small>Tanya-jawab dan saran per gejala</small></h2><div class="card" id="pg"></div></div></section>
+<section id="kindness" data-g="x" class="sec"><div class="wrap"><h2>Kindness Cards<small>15 kategori kartu kebaikan</small></h2><div class="card c" id="kd"></div></div></section>
+<section id="myspace" data-g="x" class="sec"><div class="wrap"><h2>My Little Space<small>Gratitude, favorit, playlist, goals, kenangan, dan pengingat tidur</small></h2><div class="card" id="my"></div></div></section>
+<section class="msg" data-g="all"><div class="wrap"><div class="card big"><p>“Dear girl, you don't have to be happy every single day. You deserve care, rest, kindness, and happiness — even on your hardest days. This little space is here to remind you that taking care of yourself matters. ♡”</p></div></div></section>
+<section id="closing" data-g="home" class="closing"><div class="wrap"><div class="cl-card rv"><span class="orn o1">♡</span><span class="orn o2">✦</span><span class="orn o3">♡</span><span class="orn o4">✦</span>
+<div class="cl-bear"><svg viewBox="0 0 220 230" class="bear" role="img" aria-label="Beruang pink lucu sedang memegang buku"><defs><radialGradient id="bf" cx=".4" cy=".35"><stop offset="0" stop-color="#ffd1e3"/><stop offset="1" stop-color="#f7a3c4"/></radialGradient></defs><ellipse cx="110" cy="220" rx="70" ry="8" fill="#e9b8cc" opacity=".5"/><circle cx="62" cy="52" r="24" fill="url(#bf)"/><circle cx="62" cy="52" r="12" fill="#ffc2d9"/><circle cx="158" cy="52" r="24" fill="url(#bf)"/><circle cx="158" cy="52" r="12" fill="#ffc2d9"/><ellipse cx="110" cy="165" rx="58" ry="52" fill="url(#bf)"/><ellipse cx="110" cy="178" rx="34" ry="30" fill="#ffe3ee"/><circle cx="110" cy="92" r="52" fill="url(#bf)"/><ellipse cx="110" cy="108" rx="22" ry="17" fill="#ffe3ee"/><ellipse cx="110" cy="100" rx="7" ry="5" fill="#b0476f"/><path d="M102 112q8 8 16 0" stroke="#b0476f" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="88" cy="86" r="6" fill="#4a3a55"/><circle cx="132" cy="86" r="6" fill="#4a3a55"/><circle cx="90" cy="84" r="2" fill="#fff"/><circle cx="134" cy="84" r="2" fill="#fff"/><ellipse cx="74" cy="104" rx="9" ry="6" fill="#ff9ec1" opacity=".6"/><ellipse cx="146" cy="104" rx="9" ry="6" fill="#ff9ec1" opacity=".6"/><path d="M62 150 L110 160 L158 150 L158 196 L110 206 L62 196Z" fill="#fff" stroke="#c9a8e8" stroke-width="3"/><path d="M110 160 L110 206" stroke="#c9a8e8" stroke-width="3"/><path d="M72 166h28M72 176h28M72 186h22M120 168h28M120 178h28M120 188h20" stroke="#e6dcff" stroke-width="3" stroke-linecap="round"/><ellipse cx="62" cy="172" rx="13" ry="19" fill="url(#bf)" transform="rotate(-18 62 172)"/><ellipse cx="158" cy="172" rx="13" ry="19" fill="url(#bf)" transform="rotate(18 158 172)"/></svg></div>
+<div class="cl-text"><h2>A Little Space, Made Just for You ♡</h2>
+<p>Website ini dibuat khusus untukmu, sebagai pengingat kecil bahwa kamu juga pantas mendapatkan perhatian, kasih sayang, dan kebahagiaan. Aku tahu tidak setiap hari akan terasa mudah. Ada kalanya kamu merasa lelah, sedih, kehilangan semangat, atau bahkan tidak tahu bagaimana menjelaskan apa yang sedang kamu rasakan.</p>
+<p>Karena itu, aku ingin menyediakan ruang kecil yang bisa kamu kunjungi kapan saja. Tempat untuk mengenal dirimu lebih baik, menjaga kesehatanmu, merawat diri, menenangkan pikiran, menghibur diri, dan menemukan kembali alasan untuk tersenyum.</p>
+<p>Mungkin website ini tidak bisa menyelesaikan semua masalahmu, tetapi semoga setiap pesan, tips, permainan, dan hal kecil di dalamnya bisa membuat harimu sedikit lebih menyenangkan.</p>
+<p>Aku membuat ini karena ingin kamu selalu ingat bahwa kebahagiaanmu juga penting. Jangan terlalu keras pada dirimu sendiri, jangan lupa beristirahat, dan jangan merasa harus selalu baik-baik saja.</p>
+<p><strong>You deserve happiness, not just on your best days, but on your hardest ones too.</strong></p>
+<p>Semoga tempat kecil ini selalu bisa menjadi salah satu alasan untuk tersenyum. ♡</p>
+<p class="mini" id="finalMsg">Terima kasih sudah mampir. Kamu selalu diterima di sini 🌸</p>
+<button class="btn" id="clTop">Kembali ke atas ↑</button></div></div></div></section>
+</main>
+
+<footer><p>Her Little Happiness 🌸 Informasi di sini bersifat edukasi umum dan bukan pengganti saran tenaga kesehatan.</p><button class="btn ghost sm" id="resetAll">Reset semua data</button></footer>
+<button id="top" class="ib" aria-label="Kembali ke atas">↑</button>
+<div id="toast" role="status"></div>
+<script src="script.js"></script>
+</body>
+</html>
