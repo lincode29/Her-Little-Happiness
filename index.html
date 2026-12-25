@@ -12,7 +12,7 @@
 <div id="pbar"></div>
 <header class="nav">
   <a class="logo" href="#home">🌸 Her Little Happiness</a>
-  <nav id="menu"><button data-go="home">Home</button><button data-go="kesehatan">Kesehatan</button><button data-go="mood">Mood</button><button data-go="selfcare">Self-Care</button><button data-go="pesan">Pesan</button><button data-go="games">Games</button><button data-go="edukasi">Edukasi</button><button type="button" id="navClosing">Penutup</button></nav>
+  <nav id="menu"><button data-go="home">Home</button><button data-go="kesehatan">Kesehatan</button><button data-go="mood">Mood</button><button data-go="selfcare">Self-Care</button><button data-go="pesan">Pesan</button><button data-go="games">Games</button><button data-go="edukasi">Edukasi</button><button data-go="music">Music Corner</button><button data-go="study">Academic Learning Center</button><button type="button" id="navClosing">Penutup</button></nav>
   <button class="ib" id="theme" aria-label="Ganti mode terang/gelap">🌙</button>
   <button class="ib" id="burger" aria-label="Buka menu">☰</button>
 </header>
@@ -39,13 +39,31 @@
 <button class="gcard" data-go="selfcare"><span>🌷</span><b>Self-Care &amp; Jurnal</b><small>Self-Care Ideas · Checklist · Jurnal Kecilku · Diary</small></button>
 <button class="gcard" data-go="pesan"><span>💌</span><b>Pesan &amp; Quotes</b><small>Happiness Generator · Jar · Compliments · Quotes</small></button>
 <button class="gcard" data-go="games"><span>🎮</span><b>Games &amp; Relax</b><small>Emoji · Math · English · Garden · Relax</small></button>
-<button class="gcard" data-go="edukasi"><span>📚</span><b>Edukasi &amp; Progress</b><small>Girl Talk · My Happy Progress</small></button>
+<button class="gcard" data-go="music"><span>🎵</span><b>Music Corner</b><small>Little Happiness Music Room</small></button><button class="gcard" data-go="study"><span>🎓</span><b>Academic Learning Center</b><small>Matematika · English</small></button><button class="gcard" data-go="edukasi"><span>📚</span><b>Edukasi &amp; Progress</b><small>Girl Talk · My Happy Progress</small></button>
 </div></div></section>
+<section id="music" data-g="music" class="sec" hidden><div class="wrap"><h2>Music Corner<small>Little Happiness Music Room</small></h2>
+<div class="card c"><img id="mCover" class="mcover" alt="" hidden><div id="mArt" class="mcover">🎵</div><h3 id="mTitle">Pilih lagu</h3><p id="mArtist"></p>
+<input id="mSeek" type="range" min="0" max="100" value="0" aria-label="Posisi lagu"><p id="mTime">0:00 / 0:00</p>
+<div class="mrow"><button class="btn ghost sm" id="mShuf">🔀 Acak</button><button class="btn ghost sm" id="mPrev">⏮</button><button class="btn sm" id="mPlay">▶ Play</button><button class="btn ghost sm" id="mNext">⏭</button><button class="btn ghost sm" id="mRep">🔁 Ulang</button></div>
+<label>🔊 <input id="mVol" type="range" min="0" max="1" step="0.05" value="0.7"></label><p id="mMsg" role="status"></p></div>
+<div class="card"><h3>Kategori</h3><div class="mrow" id="mCat"></div><h3>Mood</h3><div class="mrow" id="mMood"></div><h3>Aktivitas</h3><div class="mrow" id="mAct"></div></div>
+<div class="card"><h3 id="mListName"></h3><div id="mList"></div></div></div></section>
+<section id="study" data-g="study" class="sec" hidden><div class="wrap"><h2>Academic Learning Center<small>Your Little Study Space</small></h2><div class="mrow" id="sTabs"><button class="btn sm" data-tab="dash">🏠 Dashboard</button><button class="btn ghost sm" data-tab="mat">📖 Materi</button><button class="btn ghost sm" data-tab="quiz">📝 Kuis</button><button class="btn ghost sm" data-tab="focus">⏱ Fokus & Target</button><button class="btn ghost sm" data-tab="tips">💡 Study Smart</button></div>
+<div id="p-dash"></div><div id="p-mat" hidden><div id="st"></div></div>
+<div id="p-quiz" hidden></div><div id="p-focus" hidden><div class="card c"><h3>Focus Timer</h3><p id="tMode">Belajar</p><p id="tShow" role="timer">25:00</p><progress id="tBar" max="1" value="0"></progress>
+<div class="mrow" id="tPick"><button class="btn ghost sm" data-m="15">15</button><button class="btn ghost sm" data-m="25">25</button><button class="btn ghost sm" data-m="30">30</button><button class="btn ghost sm" data-m="45">45</button><button class="btn ghost sm" data-m="60">60</button></div>
+<label>Belajar (menit) <input id="tWork" type="number" min="1" max="180" value="25"></label> <label>Istirahat (menit) <input id="tRest" type="number" min="1" max="60" value="5"></label>
+<p><label><input id="tPomo" type="checkbox"> Mode Pomodoro (belajar lalu istirahat, bergantian)</label></p>
+<div class="mrow"><button class="btn" id="tGo">Start</button><button class="btn ghost" id="tReset">Reset</button></div><p id="tMsg" role="status"></p></div>
+<div class="card"><h3>Target belajar hari ini</h3><div id="goals"></div></div></div>
+<div id="p-tips" hidden></div></div></section>
 <section id="health" data-g="kesehatan" class="sec"><div class="wrap">
   <h2>Health Corner <small>Tips kesehatan perempuan</small></h2>
   <p class="sub">Tips ringan untuk ketidaknyamanan sehari-hari. Ini informasi umum, bukan diagnosis atau pengganti pemeriksaan tenaga kesehatan.</p>
-  <div class="tabs" id="hTabs"></div>
-  <div class="card" id="hBox"></div>
+  <div id="hOld"><h3>Tips yang Kamu Butuhkan</h3><div class="tabs" id="hTabs"></div>
+  <div class="card" id="hBox"></div></div>
+  <div id="hw"></div>
+  <div id="hr"></div>
 </div></section>
 
 <section id="period" data-g="kesehatan" class="sec alt"><div class="wrap">
@@ -195,7 +213,7 @@
 <section id="math" data-g="x" class="sec"><div class="wrap"><h2>Math Games<small>Fun Math Challenge</small></h2><div class="card c" id="gm-math"></div></div></section>
 <section id="english" data-g="x" class="sec"><div class="wrap"><h2>English Games<small>Let's Play English!</small></h2><div class="card c" id="gm-english"></div></div></section>
 <section id="gardensec" data-g="x" class="sec"><div class="wrap"><h2>Virtual Garden<small>Tanam, rawat, dan hias tamanmu</small></h2><div id="gd"></div></div></section>
-<section id="pgejala" data-g="x" class="sec"><div class="wrap"><h2>Cek Gejala Haid<small>Tanya-jawab dan saran per gejala</small></h2><div class="card" id="pg"></div></div></section>
+<section id="pgejala" data-g="x" class="sec"><div class="wrap"><h2>Cek Gejala Haid<small>Tanya-jawab dan saran per gejala</small></h2><div class="card" id="pw"></div><details class="old"><summary>Saran per gejala dan riwayat tersimpan</summary><div class="card" id="pg"></div></details></div></section>
 <section id="kindness" data-g="x" class="sec"><div class="wrap"><h2>Kindness Cards<small>15 kategori kartu kebaikan</small></h2><div class="card c" id="kd"></div></div></section>
 <section id="myspace" data-g="x" class="sec"><div class="wrap"><h2>My Little Space<small>Gratitude, favorit, playlist, goals, kenangan, dan pengingat tidur</small></h2><div class="card" id="my"></div></div></section>
 <section class="msg" data-g="all"><div class="wrap"><div class="card big"><p>“Dear girl, you don't have to be happy every single day. You deserve care, rest, kindness, and happiness, even on your hardest days. This little space is here to remind you that taking care of yourself matters. ♡”</p></div></div></section>
