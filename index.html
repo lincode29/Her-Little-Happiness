@@ -38,18 +38,22 @@
 <h2>A Letter to This Year ♡</h2>
 <p>Surat untuk Tahun Ini. Ceritakan apa saja yang kamu lewati: yang manis, yang berat, atau yang belum sempat terucap.</p>
 <button type="button" class="btn" id="lyOpen" aria-expanded="false" aria-controls="lyForm">Write Your Letter ♡</button>
-<div id="lyDone" role="status" tabindex="-1" hidden><h3>Suratmu sudah sampai 🌸</h3><p>Terima kasih sudah bercerita. Semoga tahun depan memperlakukanmu dengan lembut.</p></div>
+<div id="lyDone" role="status" tabindex="-1" hidden><h3>Suratmu sudah sampai 🌸</h3><p>Terima kasih sudah bercerita. Semoga tahun depan memperlakukanmu dengan lembut.</p><p id="lyNote"></p></div>
 <form id="lyForm" class="ly-paper" novalidate hidden>
 <p>Dear this year, ✿</p>
-<details><summary>Butuh inspirasi? (boleh dilewati)</summary><p>Kenangan dan momen berarti, perjalananmu, rasa syukur dan bahagia, kecewa dan harapan yang belum terwujud, masa sedih atau sulit, penyesalan, kehilangan dan perubahan, perasaan yang belum pernah kamu ungkapkan, memaafkan dan menerima, pencapaian dan pelajaran, serta harapan untuk tahun depan.</p></details>
+<details><summary>Butuh inspirasi? (boleh dilewati)</summary>
+<div id="lyCats"></div>
+<label for="lyNewCat">Kategori bebas</label>
+<div class="ly-add"><input type="text" id="lyNewCat" maxlength="60" placeholder="Misalnya: Keluarga"><button type="button" class="btn ghost" id="lyAddCat">Tambah</button></div>
+</details>
 <label for="lyText">Suratmu</label><textarea id="lyText" placeholder="Tulis sebebasmu..."></textarea>
 <small id="lyCount"></small>
-<label for="lyName">Nama (opsional)</label><input type="text" id="lyName" maxlength="80">
-<label class="ly-check"><input type="checkbox" id="lyAnon"> Kirim sebagai anonim</label>
-<p class="mini">Surat berhasil ditulis.</p>
+<p class="mini">Suratmu dikirim ke pembuat website ini. Salinan yang terkirim disimpan di Riwayat Surat pada perangkat ini.</p>
 <div class="ly-act"><button class="btn" id="lySend">Kirim surat ♡</button><button type="button" class="btn ghost" id="lyClose">Tutup</button></div>
 <p id="lyMsg" role="status"></p>
-</form></div></div></section>
+</form>
+<div id="lyHist" hidden><h3>Riwayat Surat</h3><div id="lyList"></div></div>
+</div></div></section>
 
 <section id="hub" data-g="home" class="sec"><div class="wrap"><h2>Pilih bagianmu <small>Ketuk salah satu untuk membukanya</small></h2><div class="hubg">
 <button class="gcard" data-go="kesehatan"><span>🩺</span><b>Kesehatan</b><small>Health Corner · Period Care · Saran Kesehatan Lengkap</small></button>

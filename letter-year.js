@@ -1,25 +1,40 @@
 (()=>{
 const $=id=>document.getElementById(id),K='hlh_letter_draft',MAX=50000,C=window.HLH_SUPABASE||{};
-const f=$('lyForm'),t=$('lyText'),n=$('lyName'),a=$('lyAnon'),msg=$('lyMsg'),btn=$('lySend');
+const f=$('lyForm'),t=$('lyText'),msg=$('lyMsg'),btn=$('lySend');
 let id=null,sig=null,busy=false;
 const say=s=>msg.textContent=s;
+const H='hlh_letter_history';
+const read=()=>{try{const x=JSON.parse(localStorage.getItem(H));return Array.isArray(x)?x:[]}catch(e){return[]}};
+const store=x=>{try{localStorage.setItem(H,JSON.stringify(x));return true}catch(e){return false}};
+const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
+function render(list=read()){
+ $('lyHist').hidden=!list.length;$('lyList').textContent='';
+ list.forEach(r=>{
+  const d=document.createElement('details'),p=el('p',r.content),del=el('button','Hapus dari riwayat');
+  d.name='lyh';p.className='ly-text';del.type='button';del.className='btn ghost sm';
+  del.onclick=()=>{if(confirm('Hapus salinan ini dari perangkat? Surat yang sudah terkirim tidak ikut terhapus.')){const sisa=read().filter(x=>x.id!==r.id);store(sisa);render(sisa)}};
+  d.append(el('summary',`${new Date(r.date).toLocaleString('id-ID')}`),p,del);
+  $('lyList').append(d);
+ });
+}
+render();
 const count=()=>{const v=t.value.trim();$('lyCount').textContent=`${v?v.split(/\s+/).length:0} kata, ${t.value.length}/${MAX} karakter`};
-const save=()=>{try{localStorage.setItem(K,JSON.stringify({t:t.value,n:n.value,a:a.checked,id,sig}))}catch(e){say('Draf tidak bisa disimpan di browser ini.')}};
-try{const d=JSON.parse(localStorage.getItem(K));if(d){t.value=d.t||'';n.value=d.n||'';a.checked=!!d.a;id=d.id;sig=d.sig}}catch(e){}
-const anon=()=>n.disabled=a.checked;anon();count();
-f.addEventListener('input',()=>{anon();count();save();say('')});
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({t:t.value,id,sig}))}catch(e){say('Draf tidak bisa disimpan di browser ini.')}};
+try{const d=JSON.parse(localStorage.getItem(K));if(d){t.value=d.t||'';id=d.id;sig=d.sig}}catch(e){}
+count();
+f.addEventListener('input',e=>{if(e.target.id==='lyNewCat')return;count();save();say('')});
 $('lyOpen').onclick=()=>{f.hidden=false;$('lyDone').hidden=true;$('lyOpen').hidden=true;$('lyOpen').setAttribute('aria-expanded','true');t.focus()};
 $('lyClose').onclick=()=>{f.hidden=true;$('lyOpen').hidden=false;$('lyOpen').setAttribute('aria-expanded','false');$('lyOpen').focus()};
 addEventListener('offline',()=>say('Kamu sedang offline. Draf tersimpan di perangkat ini dan BELUM terkirim.'));
 addEventListener('online',()=>say('Sudah online lagi. Tekan kirim kalau suratmu sudah siap.'));
 f.onsubmit=async e=>{
  e.preventDefault();if(busy)return;
- const content=t.value,name=a.checked?null:(n.value.trim()||null);
+ const content=t.value;
  if(!content.trim())return say('Suratnya masih kosong. Tulis dulu sedikit, ya.');
  if(content.length>MAX)return say(`Surat melebihi ${MAX} karakter. Persingkat sedikit, tidak ada yang dipotong otomatis.`);
  if(!navigator.onLine){save();return say('Kamu sedang offline. Draf tersimpan, tetapi BELUM terkirim. Kirim lagi setelah terhubung internet.')}
  if(!C.url||!C.anonKey){save();return say('Pengiriman belum diaktifkan pemilik website. Suratmu tersimpan sebagai draf dan BELUM terkirim.')}
- const body={name,content,is_anonymous:!name},s=JSON.stringify(body);
+ const body={name:null,content,is_anonymous:true},s=JSON.stringify(body);
  if(s!==sig){sig=s;id=crypto.randomUUID()} save();
  busy=true;btn.disabled=true;say('Mengirim suratmu...');
  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),20000);
@@ -27,9 +42,38 @@ f.onsubmit=async e=>{
   const r=await fetch(C.url+'/rest/v1/yearly_letters',{method:'POST',signal:ctl.signal,headers:{apikey:C.anonKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({id,...body})});
   // 409 = surat dengan id yang sama sudah tersimpan pada percobaan sebelumnya
   if(!r.ok&&r.status!==409)throw new Error(r.status);
+  const list=[{id,content,date:Date.now()},...read().filter(x=>x.id!==id)];
+  const saved=store(list);
   f.reset();id=sig=null;try{localStorage.removeItem(K)}catch(e){}
-  anon();count();say('');f.hidden=true;$('lyOpen').hidden=false;$('lyDone').hidden=false;$('lyDone').focus();
+  count();say('');f.hidden=true;$('lyOpen').hidden=false;$('lyDone').hidden=false;render(saved?list:read());
+  $('lyNote').textContent=saved?'':'Surat terkirim, tetapi salinannya tidak bisa disimpan di perangkat ini.';$('lyDone').focus();
  }catch(x){say('Surat belum bisa dipastikan terkirim. Drafmu aman, silakan coba kirim lagi.')}
  finally{clearTimeout(timer);busy=false;btn.disabled=false}
 };
+
+/* ---------- kategori inspirasi ---------- */
+const CATS=[['Kenangan & momen berarti','Momen apa yang paling ingin kamu ingat?'],['Pengalaman & perjalanan','Apa saja yang sudah kamu lalui?'],['Syukur & bahagia','Hal apa yang membuatmu bersyukur?'],['Kecewa & harapan yang belum terwujud','Apa yang belum berjalan sesuai harapan?'],['Sedih & masa sulit','Apa yang terasa paling berat?'],['Penyesalan','Apa yang ingin kamu lakukan dengan cara berbeda?'],['Kehilangan & perubahan','Apa yang hilang atau berubah?'],['Perasaan yang belum terucap','Apa yang belum pernah kamu sampaikan?'],['Memaafkan, menerima, bertumbuh','Apa yang mulai bisa kamu terima?'],['Pencapaian & pelajaran','Apa yang berhasil kamu capai atau pelajari?'],['Harapan & pesan tahun depan','Apa pesanmu untuk tahun depan?']];
+const readCats=k=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return []}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const mk=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;if(tag==='button')e.type='button';return e};
+const CK='hlh_letter_categories',HK='hlh_letter_history';
+let own=readCats(CK),history=readCats(HK);
+function use(title){t.value=(t.value.trim()?t.value.trimEnd()+'\n\n':'')+title+':\n';count();save();t.focus()}
+function drawCats(){
+ const box=$('lyCats');box.textContent='';
+ [...CATS,...own.map(c=>[c,'',true])].forEach(([title,hint,mine])=>{
+  const d=mk('details'),row=mk('div','','ly-add'),b=mk('button','Tulis tentang ini','btn ghost sm');
+  b.onclick=()=>use(title);row.append(b);
+  if(mine){const x=mk('button','Hapus kategori','btn ghost sm');x.onclick=()=>{own=own.filter(c=>c!==title);write(CK,own);drawCats()};row.append(x)}
+  d.append(mk('summary',title),mk('p',hint||'Kategori buatanmu. Tulis apa saja.'),row);box.append(d);
+ });
+}
+function addCat(){
+ const i=$('lyNewCat'),v=i.value.trim();if(!v)return say('Isi dulu nama kategorinya.');
+ if(own.includes(v)||CATS.some(c=>c[0]===v))return say('Kategori itu sudah ada.');
+ own.push(v);const ok=write(CK,own);i.value='';drawCats();say(ok?'Kategori ditambahkan.':'Kategori ditambahkan, tetapi tidak bisa disimpan di browser ini.');
+}
+$('lyAddCat').onclick=addCat;
+$('lyNewCat').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addCat()}};
+drawCats();
 })();

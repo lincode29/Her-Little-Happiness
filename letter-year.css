@@ -11,3 +11,9 @@
 .ly [hidden]{display:none}
 .ly-act{display:flex;flex-wrap:wrap;gap:10px}
 #lyMsg{margin-top:12px;font-weight:700}
+#lyHist{margin-top:24px;text-align:left}
+#lyHist details{margin-top:8px}
+.ly-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+.ly-add{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.ly-paper .ly-add input[type=text]{flex:1;min-width:160px;width:auto;margin:0}
+.ly summary{overflow-wrap:anywhere}
