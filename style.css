@@ -392,3 +392,31 @@ input:not([type=range]):not([type=checkbox]),select,textarea{font:inherit;font-s
 #pix{touch-action:none}.px.pola:after{content:"•";opacity:.6}
 .kcard{transition:transform .2s;border:3px solid #fff;box-shadow:var(--sh)}.kcard:hover{transform:translateY(-4px)}.kcard.open{animation:balik .45s}
 @keyframes balik{from{transform:rotateY(90deg)}}
+
+/* ===== Stress Relief dan Fun Corner ===== */
+#bub{padding:12px;border-radius:18px;background:linear-gradient(#cfeaff,#e9e0ff)}
+#bubV button[aria-pressed=true]{background:#a83567}
+.sky{background:linear-gradient(#1f2257,#8a6bb8);color:#fff}
+.garden{border-bottom:14px solid #8a5a3a}
+.muncul{animation:balik .45s}
+#stress progress,#fun progress{width:100%;accent-color:var(--acc)}
+
+/* ===== Accordion ===== */
+.akd{border:1px solid var(--line);border-radius:16px;background:var(--card);margin:8px 0;overflow:hidden;text-align:left;transition:border-color .2s,box-shadow .2s}
+.akd.buka{border-color:var(--acc);box-shadow:var(--sh)}
+.akd-h{display:flex;width:100%;min-height:52px;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:0;background:none;color:var(--ink);font:800 1rem/1.4 'Nunito Sans',sans-serif;text-align:left;cursor:pointer}
+.akd-h:hover,.akd.buka>.akd-h{background:var(--pink)}.akd-h:focus-visible{outline:3px solid var(--acc2);outline-offset:-3px}
+.akd-j{min-width:0;overflow-wrap:anywhere}.akd-i{transition:transform .3s;font-size:1.3rem}.buka>.akd-h .akd-i{transform:rotate(180deg)}
+.akd-p{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .35s,visibility .35s}
+.akd.buka>.akd-p{grid-template-rows:1fr;visibility:visible}
+.akd-p>div{overflow:hidden;min-height:0}.akd-isi{padding:10px 14px;overflow-wrap:anywhere}
+.akd-isi>.card{border:0;box-shadow:none;margin:0;padding:4px}
+#music .akd .mrow .on{background:#a83567;color:#fff}
+
+/* ===== Pojok Kesehatan: buka-tutup tanpa mengubah tampilan ===== */
+.hk-h{display:flex;width:100%;min-height:44px;align-items:center;justify-content:space-between;gap:12px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:inherit;cursor:pointer}
+.hk-h span{flex:1;min-width:0}.hk-h i{font-style:normal;transition:transform .3s}.hk.buka .hk-h i{transform:rotate(180deg)}
+.hk-p{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .35s,visibility .35s}
+.hk.buka>.hk-p{grid-template-rows:1fr;visibility:visible}
+.hk-p>div{min-width:0;min-height:0;overflow:hidden}.hk.penuh>.hk-p>div{overflow:visible}
+#hw>.hk>h3,#hOld>.hk>h3{margin:28px 0 8px}#hOld>.hk>h3{font-size:1.5rem}

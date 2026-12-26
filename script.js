@@ -691,8 +691,8 @@ function breathe(on){
   clearTimeout(br);const c=$('#bc');
   if(!on){c.style.transition='transform .6s';c.style.transform='scale(1)';$('#bt').textContent='Siap saat kamu siap';$('#bGo').textContent='Mulai bernapas';return}
   $('#bGo').textContent='Berhenti';let n=0;
-  const ph=[['Tarik napas…',4,1.45],['Tahan…',4,1.45],['Hembuskan pelan…',6,1]];
-  const step=()=>{const p=ph[n%3];$('#bt').textContent=p[0];$('#bCnt').textContent='Siklus ke-'+(Math.floor(n/3)+1);c.style.transition=`transform ${p[1]}s ease-in-out`;c.style.transform=`scale(${p[2]})`;n++;br=setTimeout(step,p[1]*1000)};
+  const ph=window.polaNapas||[['Tarik napas…',4,1.45],['Tahan…',4,1.45],['Hembuskan pelan…',6,1]];
+  const step=()=>{const p=ph[n%ph.length];if(c.offsetParent)bunyi(p[2]>1?440:330);$('#bt').textContent=p[0];$('#bCnt').textContent='Siklus ke-'+(Math.floor(n/ph.length)+1);c.style.transition=`transform ${p[1]}s ease-in-out`;c.style.transform=`scale(${p[2]})`;n++;br=setTimeout(step,p[1]*1000)};
   step();mark();save();
 }
 $('#bGo').onclick=()=>{bon=!bon;breathe(bon)};
@@ -4384,3 +4384,73 @@ addEventListener('pointercancel',()=>tekan=false);
 pix.addEventListener('pointermove',e=>{if(tekan)warnai(document.elementFromPoint(e.clientX,e.clientY))});
 pix.addEventListener('click',cek);$('#pixClr').addEventListener('click',()=>{selesai=false;cek()});$('#pixRnd').addEventListener('click',cek);
 })();
+
+/* ===== Stress Relief dan Fun Corner ===== */
+(()=>{
+const suara=(sesudah)=>{const d=document.createElement('div');d.className='gbar2';d.innerHTML=tblSuara();d.onclick=e=>{const b=e.target.closest('button');if(b)gantiSuara(b)};sesudah.append(d)};
+/* Bubble Pop: tiga ukuran dan waktu */
+let n=30,mulai=0;const bubBox=$('#bub');
+bubBox.insertAdjacentHTML('beforebegin','<div class="pilih" id="bubV"><button type="button" data-n="20">20</button><button type="button" data-n="30" aria-pressed="true">30</button><button type="button" data-n="42">42</button></div>');
+const isi=()=>{mulai=0;bubBox.innerHTML='<button class="bub" aria-label="Gelembung"></button>'.repeat(n);$('#bubN').textContent='Dipecahkan: 0/'+n};
+bubBox.onclick=e=>{const b=e.target.closest('.bub');if(!b||b.classList.contains('pop'))return;mulai=mulai||Date.now();b.classList.add('pop');bunyi(500+Math.random()*400);
+ const k=bubBox.querySelectorAll('.pop').length;$('#bubN').textContent=k<n?`Dipecahkan: ${k}/${n}`:`Semua pecah dalam ${Math.round((Date.now()-mulai)/1000)} detik 🫧`;if(k===n){mark();save()}};
+$('#bubNew').onclick=isi;$('#bubV').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;n=+b.dataset.n;$('#bubV').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));isi()};isi();suara(bubBox.parentElement);
+/* Pilihan pola napas */
+const POLA={'Santai 4-4-6':null,'Kotak 4-4-4-4':[['Tarik napas…',4,1.45],['Tahan…',4,1.45],['Hembuskan pelan…',4,1],['Tahan…',4,1]],'Lembut 4-6':[['Tarik napas…',4,1.45],['Hembuskan pelan…',6,1]]};
+$('#bGo').insertAdjacentHTML('beforebegin',`<label class="mini">Pola napas <select id="bPola">${Object.keys(POLA).map(k=>`<option>${k}</option>`).join('')}</select></label>`);
+$('#bPola').onchange=e=>{window.polaNapas=POLA[e.target.value];if(bon){bon=false;breathe(false)}};
+/* Grounding: kemajuan */
+const cek=$('#stress').querySelector('.chk input').closest('.card'),kotak=[...cek.querySelectorAll('.chk input')];
+cek.insertAdjacentHTML('beforeend','<progress max="5" value="0" aria-label="Kemajuan grounding"></progress><p class="mini" role="status"></p><button type="button" class="btn ghost sm">Mulai lagi</button>');
+const hitung=()=>{const k=kotak.filter(x=>x.checked).length;cek.querySelector('progress').value=k;cek.querySelector('[role=status]').textContent=k===5?'Sudah lengkap. Ambil waktu sebentar sebelum lanjut, ya.':''};
+kotak.forEach(x=>x.addEventListener('change',hitung));cek.querySelector('button').onclick=()=>{kotak.forEach(x=>x.checked=false);hitung()};
+$('#wrGo').addEventListener('click',()=>bunyi(520,660,880));
+/* Kuis self-care: kemajuan */
+const q0=quiz;quiz=()=>{q0();if(qi<QZ.length)$('#quiz').insertAdjacentHTML('afterbegin',`<progress max="${QZ.length}" value="${qi}" aria-label="Kemajuan"></progress>`)};quiz();
+/* Tebak Emoji: kemajuan dan bintang */
+const e0=emoji;emoji=()=>{e0();if(ei>=EG.length){const r=es/EG.length;$('#egQ').insertAdjacentHTML('afterbegin',bintang(r>=.9?3:r>=.7?2:r>=.5?1:0));bunyi(523,659,784)}
+ else $('#egScore').insertAdjacentHTML('beforeend',` <progress max="${EG.length}" value="${ei}" aria-label="Kemajuan"></progress>`)};
+$('#egOpt').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)bunyi(600)},true);emoji();
+/* Pujian, kejutan, taman bunga */
+['#cmpBtn','#surBtn'].forEach(id=>$(id).addEventListener('click',()=>{const r=$('#cmpRes');r.classList.remove('muncul');void r.offsetWidth;r.classList.add('muncul');bunyi(660,880)}));
+$('#plant').addEventListener('click',()=>bunyi(523,784));
+$('#clearG').onclick=()=>{if(S.garden.length&&confirm('Hapus semua bunga di taman ini?')){S.garden=[];save();garden()}};
+suara($('#garden').parentElement);
+})();
+
+/* ===== Accordion: Pojok Kesehatan, Pojok Merawat Diri, Music Corner ===== */
+(()=>{
+let urut=0;
+const buat=(judul,klik)=>{const id='akd'+(++urut),it=document.createElement('div');it.className='akd';
+ it.innerHTML=`<button type="button" class="akd-h" id="${id}h" aria-expanded="false" aria-controls="${id}"><span class="akd-j"></span><span class="akd-i" aria-hidden="true">⌄</span></button><div class="akd-p" id="${id}" role="region" aria-labelledby="${id}h"><div><div class="akd-isi"></div></div></div>`;
+ const h=it.firstChild,o={it,h,isi:it.querySelector('.akd-isi'),buka:v=>{it.classList.toggle('buka',v);h.setAttribute('aria-expanded',v)}};
+ it.querySelector('.akd-j').textContent=judul;h.onclick=()=>klik(o);return o};
+/* Daftar tab/chip menjadi judul accordion; isi asli dipindah ke bawah judulnya.
+   satu=true: satu kotak isi dipakai bergantian. satu=false: isi disalin, boleh banyak terbuka. */
+function dariTombol(tab,kotak,satu){const daftar=document.createElement('div');daftar.className='akd-list';tab.before(daftar);
+ const item=[...tab.querySelectorAll('button')].map((b,n)=>{const a=buat(b.textContent.trim(),o=>{if(o.it.classList.contains('buka'))o.buka(false);else tab.querySelectorAll('button')[n].click()});daftar.append(a.it);return a});
+ tab.addEventListener('click',e=>{const n=[...tab.querySelectorAll('button')].indexOf(e.target.closest('button'));if(n<0)return;
+  setTimeout(()=>{if(satu){item.forEach(o=>o.buka(false));item[n].isi.append(kotak);kotak.hidden=false}else item[n].isi.innerHTML=kotak.innerHTML;item[n].buka(true)})},true);
+ tab.hidden=true;kotak.hidden=true}
+dariTombol($('#ideas'),$('#ideaRes'),false);
+/* Music Corner: tiga kelompok yang saling bebas */
+const grup=[['#mCat','Kategori'],['#mMood','Mood'],['#mAct','Aktivitas']].map(([id,nama])=>{const el=$(id),h3=el.previousElementSibling,a=buat(nama,o=>o.buka(!o.it.classList.contains('buka')));h3.replaceWith(a.it);a.isi.append(el);return{el,a,nama}});
+const tandai=btn=>grup.forEach(g=>{g.el.querySelectorAll('button').forEach(b=>{const on=b===btn;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+ g.a.it.querySelector('.akd-j').textContent=g.el.contains(btn)?`${g.nama}: ${btn.textContent}`:g.nama});
+grup.forEach(g=>g.el.addEventListener('click',e=>{const b=e.target.closest('button');if(b)tandai(b)}));
+const awal=()=>$('#mCat button');
+const reset=document.createElement('button');reset.type='button';reset.className='btn ghost sm';reset.textContent='↺ Reset pilihan';reset.onclick=()=>awal().click();grup[2].a.it.after(reset);
+tandai(awal());
+})();
+
+/* ===== Pojok Kesehatan: tampilan asli, tujuh judul kelompok bisa dibuka-tutup ===== */
+document.querySelectorAll('#hOld>h3, #hw>h3').forEach((h3,n)=>{
+ const tab=h3.nextElementSibling,kotak=tab.nextElementSibling,grup=document.createElement('div'),panel=document.createElement('div'),isi=document.createElement('div'),b=document.createElement('button');
+ grup.className='hk';panel.className='hk-p';panel.id='hk'+n;
+ h3.before(grup);grup.append(h3,panel);panel.append(isi);isi.append(tab,kotak);
+ b.type='button';b.className='hk-h';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',panel.id);
+ b.innerHTML='<span></span><i aria-hidden="true">⌄</i>';b.firstChild.append(...h3.childNodes);h3.append(b);
+ let t;const buka=v=>{clearTimeout(t);grup.classList.remove('penuh');grup.classList.toggle('buka',v);b.setAttribute('aria-expanded',v);if(v)t=setTimeout(()=>grup.classList.add('penuh'),400)};
+ b.onclick=()=>buka(!grup.classList.contains('buka'));
+ tab.addEventListener('click',()=>{if(!grup.classList.contains('buka'))buka(true)},true);
+});
