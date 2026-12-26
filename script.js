@@ -893,23 +893,28 @@ function game(k,title,cats,extra){
     rnd=o.seed?seedR():Math.random;
     if(o.pool)q=shuf(o.pool(lv)).slice(0,n);else{const sn=new Set();let t=0;while(q.length<n&&t++<300){const x=o.f(lv);if(!sn.has(x.q)){sn.add(x.q);q.push(x)}}}
     rnd=Math.random;ST={q,i:0,sc:0,ok:0,st:0,bs:0,lock:false,sel:null};ask()};
-  const ask=()=>{clearInterval(tm);const q=ST.q[ST.i];ST.lock=false;ST.sel=null;
+  const ask=()=>{clearInterval(tm);el.classList.remove('jeda');const q=ST.q[ST.i];ST.lock=false;ST.sel=null;
     el.innerHTML=`<div class="bar"><i style="width:${ST.i/ST.q.length*100}%"></i></div><p class="mini">Soal ${ST.i+1}/${ST.q.length} · Skor ${ST.sc}${ST.st>1?' · 🔥 beruntun '+ST.st:''}<span id="tm"></span></p><div class="result q">${q.q}</div>${q.in?'<input id="gi" type="text" inputmode="decimal" autocomplete="off" placeholder="Ketik jawabanmu" style="max-width:240px;margin:auto">':'<div>'+q.o.map((o,j)=>`<button class="btn ghost sm opt" data-o="${j}" style="display:block;width:100%;margin:6px 0">${o}</button>`).join('')+'</div>'}<div id="fb"></div><div class="row cen" id="ac"><button class="btn" data-a="chk">Periksa jawaban</button></div>`;
-    const o=cats[c];if(o.tm){let t=o.tm;$('#tm').textContent=' · ⏱ '+t;tm=setInterval(()=>{t--;const x=$('#tm');if(x)x.textContent=' · ⏱ '+t;if(t<=0){clearInterval(tm);chk(true)}},1000)}};
+    el.insertAdjacentHTML('beforeend',`<div class="gbar2"><button type="button" class="gbtn" data-g="jeda">⏸ Jeda</button>${tblSuara()}</div>`);
+    const o=cats[c];if(o.tm){let t=o.tm;el.querySelector('#tm').textContent=' · ⏱ '+t;tm=setInterval(()=>{if(el.classList.contains('jeda')||!el.offsetParent)return;t--;const x=el.querySelector('#tm');if(x)x.textContent=' · ⏱ '+t;if(t<=0){clearInterval(tm);chk(true)}},1000)}};
   const chk=auto=>{if(ST.lock)return;const q=ST.q[ST.i];let v='';
-    if(q.in)v=($('#gi').value||'').trim().replace(',','.');else if(ST.sel!=null)v=q.o[ST.sel];
+    if(q.in)v=(el.querySelector('#gi').value||'').trim().replace(',','.');else if(ST.sel!=null)v=q.o[ST.sel];
     if(!v&&!auto){toast('Pilih atau isi jawabanmu dulu 🌷');return}
-    ST.lock=true;clearInterval(tm);const ok=!!v&&v.toLowerCase()===q.a.toLowerCase();let bn='';
+    ST.lock=true;clearInterval(tm);const ok=!!v&&(v.toLowerCase()===q.a.toLowerCase()||(!!q.in&&+v===+q.a));let bn='';
     if(ok){ST.ok++;ST.st++;ST.bs=Math.max(ST.bs,ST.st);ST.sc+=10;if(ST.st>=3){ST.sc+=5;bn=' (+5 bonus beruntun!)'}if(q.w&&!S.vc.includes(q.w))S.vc.push(q.w)}else ST.st=0;
-    document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(q.o[j]===q.a)b.classList.add('ok');else if(j===ST.sel)b.classList.add('bad')});
-    $('#fb').innerHTML=`<div class="result ${ok?'':'q'}"><b>${ok?pick(RT):pick(WR)}</b><br>${auto&&!v?'Waktu habis. ':''}Jawaban: <b>${esc(q.a)}</b>. ${q.e||''}${bn}</div>`;
-    $('#ac').innerHTML=`<button class="btn" data-a="nx">${ST.i+1<ST.q.length?'Soal berikutnya':'Lihat hasil'}</button>`};
+    ok?bunyi(660,880):bunyi(220,165);
+    el.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(q.o[j]===q.a)b.classList.add('ok');else if(j===ST.sel)b.classList.add('bad')});
+    el.querySelector('#fb').innerHTML=`<div class="result ${ok?'':'q'}"><b>${ok?pick(RT):pick(WR)}</b><br>${auto&&!v?'Waktu habis. ':''}Jawaban: <b>${esc(q.a)}</b>. ${q.e||''}${bn}</div>`;
+    el.querySelector('#ac').innerHTML=`<button class="btn" data-a="nx">${ST.i+1<ST.q.length?'Soal berikutnya':'Lihat hasil'}</button>`};
   const fin=()=>{const o=cats[c],bonus=o.bn&&ST.ok===ST.q.length?20:0;ST.sc+=bonus;const key=k+':'+c+':'+l,nb=ST.sc>(S.best[key]||0);
     if(nb)S.best[key]=ST.sc;S.best[k]=Math.max(S.best[k]||0,ST.sc);S.gh.unshift({k:key,sc:ST.sc,p:ST.ok===ST.q.length,d:today()});S.gh=S.gh.slice(0,30);mark();save();
-    el.innerHTML=`<div class="card c"><h3>Hasil akhir 🎉</h3><p class="big2">${ST.sc} poin</p><p>Benar ${ST.ok} · Belum tepat ${ST.q.length-ST.ok} · Beruntun terbaik ${ST.bs}${bonus?' · Bonus +20':''}</p><p>${nb?'🏆 Rekor baru untuk mode ini!':'Rekor mode ini: '+S.best[key]}</p><p class="mini">${pick(RT)}</p><div class="row cen"><button class="btn" data-l="${l}">Main lagi</button><button class="btn ghost" data-a="menu">Pilih permainan lain</button></div></div>`};
+    bunyi(523,659,784);const r=ST.ok/ST.q.length,lanjut=cats[c].lv[cats[c].lv.indexOf(l)+1];
+    el.innerHTML=`<div class="card c">${bintang(r>=.9?3:r>=.7?2:r>=.5?1:0)}<h3>Hasil akhir 🎉</h3><p class="big2">${ST.sc} poin</p><p>Benar ${ST.ok} · Belum tepat ${ST.q.length-ST.ok} · Beruntun terbaik ${ST.bs}${bonus?' · Bonus +20':''}</p><p>${nb?'🏆 Rekor baru untuk mode ini!':'Rekor mode ini: '+S.best[key]}</p><p class="mini">${pick(RT)}</p><div class="row cen">${lanjut&&r>=.7?`<button class="btn" data-l="${lanjut}">Tingkat berikutnya</button>`:''}<button class="btn" data-l="${l}">Main lagi</button><button class="btn ghost" data-a="menu">Pilih permainan lain</button></div></div>`};
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if(d.g==='suara')return gantiSuara(b);
+    if(d.g==='jeda'){const j=el.classList.toggle('jeda');b.textContent=j?'▶ Lanjut':'⏸ Jeda';return}
     if(d.c)lvl(d.c);else if(d.l)start(d.l);
-    else if(d.o!==undefined){if(ST&&!ST.lock){ST.sel=+d.o;document.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b))}}
+    else if(d.o!==undefined){if(ST&&!ST.lock){ST.sel=+d.o;el.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===b))}}
     else if(d.a==='menu')menu();else if(d.a==='chk')chk();
     else if(d.a==='nx'){ST.i++;if(ST.i<ST.q.length)ask();else fin()}};
   menu();
@@ -4163,3 +4168,219 @@ wizard($('#pw'),'haid',P,a=>{
 const old=health;health=i=>{old(i)};
 })();
 
+
+/* ===== Suara game: mati secara bawaan ===== */
+let sfxOn=false,sfxCtx;
+function bunyi(...nada){if(!sfxOn)return;sfxCtx=sfxCtx||new (window.AudioContext||window.webkitAudioContext)();
+ nada.forEach((f,i)=>{const o=sfxCtx.createOscillator(),g=sfxCtx.createGain(),t=sfxCtx.currentTime+i*.12;o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.11);o.connect(g).connect(sfxCtx.destination);o.start(t);o.stop(t+.12)})}
+const tblSuara=()=>`<button type="button" class="gbtn" data-g="suara" aria-pressed="${sfxOn}">${sfxOn?'🔊 Suara aktif':'🔇 Suara mati'}</button>`;
+const bintang=n=>`<div class="stars" aria-label="${n} dari 3 bintang">${'★'.repeat(n)}<i>${'★'.repeat(3-n)}</i></div>`;
+const gantiSuara=b=>{sfxOn=!sfxOn;b.outerHTML=tblSuara();bunyi(660)};
+
+/* ===== Cerdas Cermat: panggung kuis ===== */
+(()=>{
+const box=$('#ccb'),WAKTU=[0,30,20];let iv=0,sisa=0,jeda=false;
+const stop=()=>clearInterval(iv);
+function menu(){stop();C=null;box.innerHTML=`<div class="stage"><div class="lampu">🏆</div><h3>Panggung Cerdas Cermat</h3><p>10 soal per babak, 10 poin tiap jawaban benar. Mudah tanpa waktu; tingkat berikutnya berpacu dengan waktu.</p><label>Kategori<select id="ccCat">${Object.keys(CC).map(k=>`<option>${k}</option>`).join('')}</select></label><div class="pilih">${CC[Object.keys(CC)[0]].map((_,l)=>`<button data-l="${l}">${LVN[l]}<small>${WAKTU[l]??20?(WAKTU[l]??20)+' detik per soal':'Santai'}</small></button>`).join('')}</div><p class="mini">Rekor: ${S.best.cc||0} poin</p>${tblSuara()}</div>`}
+const hud=()=>`<div class="hud"><span>Soal ${C.i+1}/${C.q.length}</span><span>Skor <b>${C.sc}</b></span><span id="ccT">${C.t?'⏱ '+sisa:'Santai'}</span></div><progress max="${C.q.length}" value="${C.i}"></progress>`;
+function tanya(){stop();const[q,a,...r]=C.q[C.i].split('|'),why=r.pop();C.cur={q,a,why,o:shuf([a,...r]),done:0};sisa=C.t;gambar();jalan()}
+function gambar(){const c=C.cur;box.innerHTML=`<div class="stage">${hud()}<p class="soal-q">${c.q}</p><div class="jawab">${c.o.map((o,j)=>`<button data-o="${j}"><i>${'ABCD'[j]}</i>${o}</button>`).join('')}</div><div id="ccR" role="status"></div><div class="gbar2">${C.t?'<button class="gbtn" data-g="jeda">⏸ Jeda</button>':''}<button class="gbtn" data-g="keluar">Keluar</button>${tblSuara()}</div></div>`}
+function jalan(){stop();if(!C.t)return;iv=setInterval(()=>{if(!box.offsetParent)return jedakan();if(--sisa<=0)jawab(-1);else $('#ccT').textContent='⏱ '+sisa},1000)}
+function jedakan(){if(!C||C.cur.done)return;stop();jeda=true;box.innerHTML=`<div class="stage"><h3>Dijeda</h3><p>Skor sementara ${C.sc}.</p><div class="gbar2"><button class="gbtn" data-g="lanjut">▶ Lanjut</button><button class="gbtn" data-g="ulang">↻ Ulangi babak</button><button class="gbtn" data-g="keluar">Keluar</button></div></div>`}
+function jawab(j){const c=C.cur;if(c.done)return;c.done=1;stop();const ok=c.o[j]===c.a;if(ok){C.sc+=10;C.run++;bunyi(660,880)}else{C.run=0;bunyi(220,165)}
+ box.querySelectorAll('[data-o]').forEach((b,i)=>{b.disabled=true;if(c.o[i]===c.a)b.classList.add('benar');else if(i===j)b.classList.add('salah')});
+ box.querySelector('.hud b').textContent=C.sc;
+ $('#ccR').innerHTML=`<p><b>${ok?(C.run>2?C.run+' benar beruntun! 🔥':'Benar!'):j<0?'Waktu habis.':'Belum tepat.'}</b> Jawabannya ${c.a}. ${c.why}</p><button class="btn" data-n="1">${C.i+1<C.q.length?'Soal berikutnya':'Lihat hasil'}</button>`}
+function selesai(){const n=C.sc/10,t=C.q.length,st=n>=t*.9?3:n>=t*.7?2:n>=t*.5?1:0,rekor=C.sc>(S.best.cc||0);S.best.cc=Math.max(S.best.cc||0,C.sc);mark();save();bunyi(523,659,784);
+ box.innerHTML=`<div class="stage">${bintang(st)}<h3>${C.sc} poin${rekor?', rekor baru!':''}</h3><p>${C.name}: benar ${n} dari ${t}.</p><div class="gbar2"><button class="gbtn" data-g="ulang">↻ Main lagi</button>${C.l+1<CC[C.cat].length&&st>1?'<button class="gbtn" data-g="naik">Tingkat berikutnya</button>':''}<button class="gbtn" data-g="keluar">Menu Cerdas Cermat</button></div></div>`}
+function mulai(cat,l){C={cat,l,t:WAKTU[l]??20,name:cat+' '+LVN[l],q:take('cc'+cat+l,CC[cat][l].split('\n'),10),i:0,sc:0,run:0};tanya()}
+box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.l!==undefined)mulai($('#ccCat').value,+d.l);else if(d.o!==undefined)jawab(+d.o);else if(d.n){++C.i<C.q.length?tanya():selesai()}
+ else if(d.g==='suara')gantiSuara(b);else if(d.g==='jeda')jedakan();else if(d.g==='lanjut'){jeda=false;gambar();jalan()}
+ else if(d.g==='ulang')mulai(C.cat,C.l);else if(d.g==='naik')mulai(C.cat,C.l+1);else if(d.g==='keluar')menu()};
+menu();
+})();
+
+/* ===== Memory: meja kartu ===== */
+(()=>{
+const box=$('#mem'),info=$('#memInfo'),emo=['🌸','🦋','🎀','⭐','🍓','☁️','💗','🌙','🍒','🐚'],LV={6:'Mudah',8:'Normal',10:'Sulit'};let g=null,iv=0;
+box.className='memgame';
+function menu(){clearInterval(iv);g=null;info.textContent='';box.innerHTML=`<p>Balik dua kartu dan temukan semua pasangannya. Makin sedikit langkah, makin banyak bintang.</p><div class="pilih">${Object.entries(LV).map(([n,t])=>`<button data-n="${n}">${t}<small>${n} pasang${S.memBest&&S.memBest[n]?', rekor '+S.memBest[n]+' langkah':''}</small></button>`).join('')}</div>${tblSuara()}`}
+const hud=()=>info.textContent=`${LV[g.n]}: ${g.found}/${g.n} pasang, ${g.moves} langkah, ${g.detik} detik`;
+const waktu=()=>{clearInterval(iv);iv=setInterval(()=>{if(!box.offsetParent)return;g.detik++;hud()},1000)};
+function mulai(n){const d=shuf([...emo.slice(0,n),...emo.slice(0,n)]);g={n,a:null,lock:false,moves:0,found:0,detik:0,jeda:false};
+ box.innerHTML=`<div class="kartu">${d.map((x,i)=>`<button class="kc" data-v="${x}" aria-label="Kartu ${i+1}, tertutup"><span class="blk">✿</span><span class="dpn">${x}</span></button>`).join('')}</div><div class="gbar2"><button class="gbtn" data-g="jeda">⏸ Jeda</button><button class="gbtn" data-g="ulang">↻ Ulangi</button>${tblSuara()}</div>`;hud();waktu()}
+box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.n)return mulai(+d.n);if(d.g==='suara')return gantiSuara(b);if(d.g==='ulang')return mulai(g.n);if(d.g==='menu')return menu();
+ if(d.g==='jeda'){g.jeda=!g.jeda;box.querySelector('.kartu').style.visibility=g.jeda?'hidden':'';b.textContent=g.jeda?'▶ Lanjut':'⏸ Jeda';g.jeda?clearInterval(iv):waktu();return}
+ if(!b.classList.contains('kc')||g.lock||g.jeda||b.classList.contains('open'))return;
+ b.classList.add('open');b.setAttribute('aria-label',d.v);bunyi(520);if(!g.a){g.a=b;return}
+ const a=g.a,ini=g;g.a=null;g.moves++;
+ if(a.dataset.v===d.v){a.classList.add('done');b.classList.add('done');g.found++;bunyi(660,880)}
+ else{g.lock=true;setTimeout(()=>{[a,b].forEach(x=>{x.classList.remove('open');x.setAttribute('aria-label','Kartu tertutup')});ini.lock=false},800)}
+ hud();if(g.found===g.n)setTimeout(()=>{if(g!==ini)return;clearInterval(iv);const st=g.moves<=g.n*1.5?3:g.moves<=g.n*2?2:1,lama=S.memBest&&S.memBest[g.n];S.memBest={...S.memBest,[g.n]:Math.min(lama||g.moves,g.moves)};mark();save();bunyi(523,659,784);
+  box.innerHTML=`${bintang(st)}<h3>Semua pasangan ketemu!</h3><p>${g.moves} langkah dalam ${g.detik} detik${!lama||g.moves<lama?', rekor baru':''}.</p><div class="gbar2"><button class="gbtn" data-n="${g.n}">↻ Main lagi</button>${g.n<10?`<button class="gbtn" data-n="${g.n+2}">Tingkat berikutnya</button>`:''}<button class="gbtn" data-g="menu">Pilih tingkat</button></div>`},500)};
+$('#memNew').remove();menu();
+})();
+
+/* ===== Puzzle Games: papan, jeda, bintang, geser potongan ===== */
+(()=>{
+const el=$('#puzzleb'),papan=()=>['jig','rel','num','mat'].includes(P.k),key=()=>P.k+'-'+P.lv;
+let jeda=false,mulaiT=0,jedaT=0;
+const s0=start;start=()=>{jeda=false;mulaiT=Date.now();s0()};
+const d0=draw;draw=(m='')=>{d0(m);el.dataset.k=P.k;const info=el.querySelector('.mini');
+ const[a,b]=papan()?[P.k==='mat'?P.got.length:P.t.filter((v,i)=>P.k==='num'?v&&v===i+1:v===i).length,P.k==='num'?P.t.length-1:P.t.length]:[P.i+(P.ans!==null?1:0),5];
+ info.classList.add('pz-hud');info.insertAdjacentHTML('afterend',`<progress max="${b}" value="${a}" aria-label="Kemajuan"></progress>`);
+ el.insertAdjacentHTML('beforeend',`<div class="gbar2"><button type="button" class="gbtn" data-g="jeda">⏸ Jeda</button>${tblSuara()}</div>`)};
+const h0=finish;finish=t=>{h0(t);const st=papan()?(P.hn===0?3:P.hn<3?2:1):(P.ok===5?3:P.ok===4?2:P.ok===3?1:0),lama=(S.pzBest||{})[key()]||0,dtk=Math.round((Date.now()-mulaiT)/1000);
+ S.pzBest={...S.pzBest,[key()]:Math.max(lama,st)};save();bunyi(523,659,784);el.dataset.k=P.k;
+ el.innerHTML=`${bintang(st)}<h3>${st?'Puzzle selesai!':'Babak selesai'}</h3><p>${t} Waktu ${dtk} detik, petunjuk ${P.hn} kali.</p><p class="mini">${papan()?'3 bintang jika selesai tanpa petunjuk.':'3 bintang jika semua jawaban benar.'} Bintang terbaik di tingkat ini: ${Math.max(lama,st)}.</p><div class="gbar2"><button class="gbtn" data-a="again">↻ Main lagi</button>${P.lv<PLV[P.k].length?`<button class="gbtn" data-lv="${P.lv+1}">Tingkat berikutnya</button>`:''}<button class="gbtn" data-a="set">Pilih tingkat</button><button class="gbtn" data-a="home">Menu puzzle</button></div>`};
+el.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;
+ if(b.dataset.g==='suara')return gantiSuara(b);
+ if(b.dataset.g==='jeda'){jeda=true;jedaT=Date.now();el.innerHTML='<h3>Dijeda</h3><p>Papanmu tetap tersimpan.</p><div class="gbar2"><button class="gbtn" data-g="lanjut">▶ Lanjut</button><button class="gbtn" data-a="again">↻ Ulangi</button><button class="gbtn" data-a="home">Menu puzzle</button></div>'}
+ if(b.dataset.g==='lanjut'){jeda=false;mulaiT+=Date.now()-jedaT;draw()}});
+el.addEventListener('click',e=>{if(e.target.closest('[data-i],[data-o]'))bunyi(520)},true);
+/* geser potongan dengan jari atau mouse */
+let dari=null;
+el.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-i]');dari=b&&['jig','rel'].includes(P.k)?+b.dataset.i:null});
+el.addEventListener('pointerup',e=>{if(dari===null)return;const a=dari;dari=null;const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('#puzzleb [data-i]');if(b&&+b.dataset.i!==a){P.sel=[a];b.click()}});
+document.addEventListener('keydown',e=>{if(P.k!=='num'||P.done||jeda||!el.offsetParent)return;const n=P.n,z=P.t.indexOf(0),i={ArrowUp:z+n,ArrowDown:z-n,ArrowLeft:z%n<n-1?z+1:-1,ArrowRight:z%n?z-1:-1}[e.key];
+ if(i===undefined)return;e.preventDefault();el.querySelector(`[data-i="${i}"]`)?.click()});
+})();
+
+/* ===== Tebak Kata: meja huruf ===== */
+(()=>{
+const el=$('#tkb'),WAKTU=[0,45,30];let iv=0;
+const tanya0=tkAsk;tkAsk=()=>{clearInterval(iv);tanya0();el.classList.remove('jeda');
+ const inp=$('#tkIn'),rak=el.querySelector('.result.q .tiles');let sisa=WAKTU[LVN.findIndex(n=>T.cat&&T.cat.endsWith(n))]||0;
+ inp.maxLength=T.q[T.i][0].length;inp.placeholder='Ketuk huruf atau ketik';
+ rak.innerHTML=[...rak.children].map(x=>`<button type="button" class="huruf" data-h="${x.textContent}">${x.textContent}</button>`).join('');
+ const sinkron=()=>{const sisaHuruf=[...inp.value.toUpperCase()];rak.querySelectorAll('.huruf').forEach(b=>{const i=sisaHuruf.indexOf(b.dataset.h);b.disabled=i>=0;if(i>=0)sisaHuruf.splice(i,1)})};
+ inp.oninput=sinkron;inp.onkeydown=e=>{if(e.key==='Enter')el.querySelector('[data-a="ok"]').click()};
+ rak.onclick=e=>{const b=e.target.closest('.huruf');if(!b||T.done)return;e.stopPropagation();inp.value+=b.dataset.h;b.disabled=true;bunyi(520)};
+ inp.insertAdjacentHTML('afterend',`<div class="gbar2"><button type="button" class="gbtn" data-t="hapus">⌫ Hapus huruf</button><button type="button" class="gbtn" data-t="jeda">⏸ Jeda</button>${tblSuara()}</div>`);
+ el.insertAdjacentHTML('afterbegin',`<progress max="10" value="${T.i}" aria-label="Kemajuan"></progress>${sisa?`<p class="jam">⏱ ${sisa}</p>`:''}`);
+ el.onkeyup=null;el.sinkron=sinkron;
+ if(sisa)iv=setInterval(()=>{if(!inp.isConnected||T.done)return clearInterval(iv);if(!el.offsetParent||el.classList.contains('jeda'))return;
+  el.querySelector('.jam').textContent='⏱ '+--sisa;if(sisa>0)return;clearInterval(iv);T.done=1;bunyi(220,165);const[w,h]=T.q[T.i];
+  $('#tkR').innerHTML=`<p class="result">Waktu habis. Jawaban: <b>${w}</b>, petunjuknya "${h}".</p><button class="btn" data-a="next">Lanjut</button>`},1000)};
+const klik=el.onclick;el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;
+ if(b.dataset.g==='suara')return gantiSuara(b);
+ if(t==='hapus'){const inp=$('#tkIn');if(!T.done){inp.value=inp.value.slice(0,-1);el.sinkron()}return}
+ if(t==='jeda'){const j=el.classList.toggle('jeda');b.textContent=j?'▶ Lanjut':'⏸ Jeda';return}
+ const sebelum=T&&T.ok,sudah=T&&T.done;klik(e);
+ if(b.dataset.a==='ok'&&!sudah&&T.done)T.ok>sebelum?bunyi(660,880):bunyi(220,165);
+ if(b.dataset.a==='next'&&T.i>=10){clearInterval(iv);el.insertAdjacentHTML('afterbegin',bintang(T.ok>=9?3:T.ok>=7?2:T.ok>=5?1:0));bunyi(523,659,784)}};
+})();
+
+/* ===== Arena: Cari yang Beda, Color Match, Catch the Stars ===== */
+(()=>{
+const LV=['Mudah','Normal','Sulit'];
+function arena(id,judul,cara,info,main){
+ const el=$('#'+id);let iv=0,g=null;
+ const stop=()=>clearInterval(iv),key=l=>id+l;
+ const menu=()=>{stop();g=null;el.innerHTML=`<h3>${judul}</h3><p>${cara}</p><div class="pilih">${LV.map((n,l)=>`<button data-l="${l}">${n}<small>${info[l]}</small><small>Rekor: ${(S.arc||{})[key(l)]||0}</small></button>`).join('')}</div>${tblSuara()}`};
+ const mulai=l=>{stop();el.classList.remove('jeda');g={l,sc:0,ok:0,n:0,run:0,waktu:[0,60,45][l],pesan:''};
+  el.innerHTML=`<div class="hud"><span class="a-info"></span><span>Skor <b class="a-sc">0</b></span><span class="a-jam"></span></div><div class="a-main"></div><p class="a-pesan" role="status"></p><div class="gbar2"><button class="gbtn" data-a="jeda">⏸ Jeda</button><button class="gbtn" data-a="ulang">↻ Ulangi</button><button class="gbtn" data-a="menu">Pilih tingkat</button>${tblSuara()}</div>`;
+  g.main=el.querySelector('.a-main');g.hit=(ok,pesan)=>{if(ok){g.ok++;g.run++;g.sc+=10+(g.run>2?5:0);bunyi(660,880)}else{g.run=0;bunyi(220,165)}g.pesan=pesan||(ok?(g.run>2?g.run+' beruntun, +5!':'Benar!'):'Belum tepat.')};
+  g.tampil=(teks)=>{el.querySelector('.a-info').textContent=teks;el.querySelector('.a-sc').textContent=g.sc;el.querySelector('.a-pesan').textContent=g.pesan};
+  g.selesai=(bintangnya,ringkas)=>{stop();const lama=(S.arc||{})[key(g.l)]||0;S.arc={...S.arc,[key(g.l)]:Math.max(lama,g.sc)};mark();save();bunyi(523,659,784);
+   el.innerHTML=`${bintang(bintangnya)}<h3>${g.sc} poin${g.sc>lama?', rekor baru!':''}</h3><p>${ringkas}</p><div class="gbar2"><button class="gbtn" data-l="${g.l}">↻ Main lagi</button>${g.l<2&&bintangnya>1?`<button class="gbtn" data-l="${g.l+1}">Tingkat berikutnya</button>`:''}<button class="gbtn" data-a="menu">Pilih tingkat</button></div>`};
+  g.ronde=main(g);
+  let detik=g.waktu,hitung=0;const jam=()=>g.waktu?el.querySelector('.a-jam').textContent='⏱ '+detik:el.querySelector('.a-jam').textContent='Santai';jam();
+  iv=setInterval(()=>{if(!el.offsetParent||el.classList.contains('jeda'))return;hitung+=100;if(g.tik)g.tik(100);if(g&&g.waktu&&hitung%1000===0&&el.querySelector('.a-jam')){detik--;jam();if(detik<=0)g.habis()}},100)};
+ el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.g==='suara')return gantiSuara(b);if(d.l!==undefined)return mulai(+d.l);if(d.a==='menu')return menu();if(d.a==='ulang')return mulai(g.l);
+  if(d.a==='jeda'){b.textContent=el.classList.toggle('jeda')?'▶ Lanjut':'⏸ Jeda';return}
+  if(g&&g.klik&&!el.classList.contains('jeda'))g.klik(b)};
+ el.classList.add('garena');menu();
+}
+arena('bedab','Cari yang Beda','Temukan satu simbol yang berbeda. Ada 10 ronde.',['16 kotak, tanpa waktu','25 kotak, 60 detik','36 kotak, 45 detik'],g=>{
+ const sisi=4+g.l,akhir=()=>g.selesai(g.ok>=10&&g.n<=11?3:g.ok>=10?2:g.ok>=6?1:0,`${g.ok} ditemukan dengan ${g.n-g.ok} salah ketuk.`);
+ const ronde=()=>{const p=take('bd',BD,1)[0],x=R(0,sisi*sisi-1);g.main.innerHTML=`<div class="petak" style="grid-template-columns:repeat(${sisi},1fr)">${Array.from({length:sisi*sisi},(_,i)=>`<button data-ok="${+(i===x)}">${p[+(i===x)]}</button>`).join('')}</div>`;g.tampil(`Ronde ${g.ok+1}/10`)};
+ g.klik=b=>{if(b.dataset.ok===undefined)return;g.n++;const ok=b.dataset.ok==='1';g.hit(ok);if(!ok){b.disabled=true;return g.tampil(`Ronde ${g.ok+1}/10`)}g.ok<10?ronde():akhir()};
+ g.habis=akhir;ronde()});
+arena('colorb','Color Match','Pilih nama warna yang benar. Di tingkat Sulit, lihat warna tulisannya, bukan bunyi katanya. 10 soal.',['4 pilihan, tanpa waktu','6 pilihan, 60 detik','Warna tulisan, 45 detik'],g=>{
+ const akhir=()=>g.selesai(g.ok>=9?3:g.ok>=7?2:g.ok>=5?1:0,`Benar ${g.ok} dari 10.`);let a;
+ const ronde=()=>{const nama=shuf(Object.keys(COL)).slice(0,g.l?6:4);a=pick(nama);const tulisan=pick(nama.filter(x=>x!==a));
+  g.main.innerHTML=(g.l===2?`<div class="kata" style="color:${COL[a]}">${tulisan}</div>`:`<div class="swatch" style="background:${COL[a]}"></div>`)+`<div class="pilih">${nama.map(n=>`<button data-c="${n}">${n}</button>`).join('')}</div>`;g.tampil(`Soal ${g.n+1}/10`)};
+ g.klik=b=>{const v=b.dataset.c;if(!v)return;g.n++;g.hit(v===a,v===a?'':'Belum tepat, itu '+a+'.');g.n<10?ronde():akhir()};
+ g.habis=akhir;ronde()});
+arena('starsb','Catch the Stars','Tangkap 15 bintang sebelum berpindah tempat.',['Bintang pelan','Lebih cepat, 60 detik','Paling cepat, 45 detik'],g=>{
+ const jeda=[1800,1200,850][g.l];let t=0;
+ const akhir=()=>{const r=g.n?g.ok/g.n:0;g.selesai(g.ok>=15?(r>=.85?3:r>=.6?2:1):0,`${g.ok} bintang tertangkap dari ${g.n} yang muncul.`)};
+ const muncul=()=>{t=0;g.n++;g.main.innerHTML=`<div class="langit"><button data-s="hit" aria-label="Bintang" style="left:${R(3,80)}%;top:${R(3,76)}%">⭐</button></div>`;g.tampil(`${g.ok}/15 bintang`)};
+ g.tik=ms=>{if((t+=ms)>=jeda){g.run=0;muncul()}};
+ g.klik=b=>{if(!b.dataset.s)return;g.hit(true);g.ok<15?muncul():akhir()};
+ g.habis=akhir;muncul()});
+})();
+
+/* ===== Virtual Garden: ilustrasi tanaman ===== */
+(()=>{
+const el=$('#gd'),WARNA={sun:'#ffc52e',daisy:'#fff3b0',tulip:'#f0567a',rose:'#d62f4f',lav:'#9a7be8',cherry:'#ff9ec4'};
+const daun=(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="11" ry="5" fill="#4f9d58" transform="rotate(${r} ${x} ${y})"/>`;
+function gambar(t,s){const atas=[74,64,54,42,34,30][s],c=WARNA[t];let isi='';
+ if(!s)isi='<ellipse cx="40" cy="73" rx="7" ry="5" fill="#8a5a2f"/>';
+ else if(t==='cactus'){const h=8+s*9;isi=`<rect x="30" y="${76-h}" width="20" height="${h}" rx="10" fill="#4f9d58"/>${s>3?`<circle cx="40" cy="${76-h}" r="6" fill="#ff7aa8"/>`:''}`}
+ else{isi=`<path d="M40 76V${atas}" stroke="#3f8448" stroke-width="4" fill="none"/>${daun(32,68,30)}${s>1?daun(48,60,-30):''}${s>2?daun(31,50,30):''}${!c&&s>2?daun(48,44,-35)+daun(40,atas,90):''}`;
+  if(c&&s===3)isi+=`<ellipse cx="40" cy="${atas}" rx="8" ry="11" fill="${c}"/>`;
+  if(c&&s>3)isi+=[0,60,120,180,240,300].map(a=>`<ellipse cx="40" cy="${atas-(s>4?12:9)}" rx="${s>4?8:6}" ry="${s>4?13:10}" fill="${c}" stroke="#00000022" transform="rotate(${a} 40 ${atas})"/>`).join('')+`<circle cx="40" cy="${atas}" r="7" fill="#8a5a1f"/>`}
+ return `<svg viewBox="0 0 80 104" role="img" aria-label="Tahap tumbuh ${s+1} dari 6"><g class="goyang">${isi}</g><path d="M22 76h36l-5 26H27Z" fill="#c96f4a"/><rect x="19" y="73" width="42" height="7" rx="3" fill="#e08a62"/></svg>`}
+const lama=garden2;garden2=()=>{lama();const g=S.g2;
+ el.querySelectorAll('.pl2').forEach((n,i)=>{const p=g.pl[i];n.querySelector('.pv').innerHTML=gambar(p.t,Math.min(5,Math.floor(p.p/2)))});
+ el.querySelector('.gdn').insertAdjacentHTML('beforebegin',`<p class="lencana">${[[1,'🌱 Koleksi pertama'],[4,'💐 Empat jenis'],[Object.keys(PT).length,'🏡 Semua jenis']].map(([n,t])=>`<span class="${g.col.length>=n?'dapat':''}">${t} ${Math.min(g.col.length,n)}/${n}</span>`).join('')}</p>`);
+ el.insertAdjacentHTML('beforeend',`<div class="gbar2">${tblSuara()}</div>`)};
+const klik=el.onclick;el.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.g==='suara')return gantiSuara(b);
+ const poin=S.g2.pts,jml=S.g2.pl.length;klik(e);if(S.g2.pts>poin||S.g2.pl.length>jml)bunyi(523,784)};
+garden2();
+})();
+
+/* ===== Daily Mini Challenge: bintang dan runtutan hari ===== */
+(()=>{
+const el=$('#dailyb');
+const beruntun=()=>{let n=0,d=new Date(today()+'T12:00');while((S.dch||{})[d.toLocaleDateString('en-CA')]!==undefined){n++;d.setDate(d.getDate()-1)}return n};
+const lama=dask;dask=m=>{const selesai=!dy.q[dy.i];if(selesai&&(S.dch||{})[today()]===undefined){S.dch={...S.dch,[today()]:dy.ok};save();bunyi(523,659,784)}
+ lama(m);const hari=(S.dch||{})[today()];
+ el.insertAdjacentHTML('afterbegin',`<div class="titik">${dy.q.map((_,i)=>`<i class="${i<dy.i?'sudah':''}"></i>`).join('')}</div><p class="api">🔥 ${beruntun()} hari beruntun${hari!==undefined?`, hasil pertama hari ini ${hari}/5`:''}</p>`);
+ if(selesai)el.insertAdjacentHTML('afterbegin',bintang(dy.ok===5?3:dy.ok===4?2:dy.ok===3?1:0));
+ el.insertAdjacentHTML('beforeend',`<div class="gbar2">${tblSuara()}</div>`);
+ const inp=$('#dyIn');if(inp)inp.onkeydown=e=>{if(e.key==='Enter')el.querySelector('[data-d="ok"]').click()}};
+const klik=el.onclick;el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g==='suara')return gantiSuara(b);
+ const ok=dy.ok,i=dy.i;klik(e);if(dy.i>i&&dy.i<5)dy.ok>ok?bunyi(660,880):bunyi(220,165)};
+dask();
+})();
+
+/* ===== Heart Catcher: tiga kecepatan, jeda, bintang ===== */
+(()=>{
+const a=$('#hcArena'),mulai=$('#hcStart'),info=$('#hcInfo'),V=[['Santai',950],['Cepat',700],['Kilat',520]];let v=0,g=null;
+a.insertAdjacentHTML('beforebegin',`<div class="pilih" id="hcV">${V.map((x,i)=>`<button type="button" data-v="${i}" aria-pressed="${!i}">${x[0]}</button>`).join('')}</div>`);
+mulai.insertAdjacentHTML('afterend',`<div class="gbar2" id="hcB"><button type="button" class="gbtn" data-g="jeda">⏸ Jeda</button>${tblSuara()}</div>`);
+const stop=()=>{if(g)clearInterval(g.iv);g=null};
+$('#hcV').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;v=+b.dataset.v;stop();a.innerHTML='';info.textContent=`Kecepatan ${V[v][0]}. Tekan Mulai.`;$('#hcV').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+mulai.onclick=()=>{stop();a.innerHTML='<button class="hc" aria-label="Hati">💗</button>';const h=a.firstChild;g={s:0,l:20000,t:0,jeda:false};
+ const tulis=()=>info.textContent=`Skor: ${g.s}, sisa ${Math.ceil(g.l/1000)} detik`,pindah=()=>{g.t=0;h.style.left=R(2,80)+'%';h.style.top=R(2,74)+'%'};
+ h.onclick=()=>{if(!g||g.jeda)return;g.s++;bunyi(700);pindah();tulis()};pindah();tulis();
+ g.iv=setInterval(()=>{if(g.jeda||!a.offsetParent)return;g.l-=100;g.t+=100;if(g.t>=V[v][1])pindah();tulis();if(g.l>0)return;
+  const s=g.s,rekor=s>(S.hc||0);stop();S.hc=Math.max(S.hc||0,s);mark();save();bunyi(523,659,784);
+  a.innerHTML=`<div class="end">${bintang(s>=18?3:s>=12?2:s>=6?1:0)}<p>${s} hati tertangkap${rekor?', rekor baru!':''}</p></div>`;info.textContent='Rekor terbaikmu: '+S.hc},100)};
+$('#hcB').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g==='suara')return gantiSuara(b);if(g){g.jeda=!g.jeda;a.classList.toggle('jeda',g.jeda);b.textContent=g.jeda?'▶ Lanjut':'⏸ Jeda'}};
+mulai.addEventListener('click',()=>{a.classList.remove('jeda');$('#hcB [data-g="jeda"]').textContent='⏸ Jeda'});
+})();
+
+/* ===== Color Your Mood: pola untuk diwarnai, bisa digeser ===== */
+(()=>{
+const pix=$('#pix'),sel=[...pix.children],P={'Bebas':'','Hati':'0000000001100110111111111111111101111110001111000001100000000000','Bunga':'0001100001011010001111001110011111100111001111000101101000011000','Bintang':'0001100000011000111111110111111000111100011111100110011011000011'};
+pix.insertAdjacentHTML('beforebegin',`<label class="mini">Pola <select id="pixP">${Object.keys(P).map(k=>`<option>${k}</option>`).join('')}</select></label>`);
+pix.insertAdjacentHTML('afterend','<p class="mini" id="pixI" role="status"></p>');
+let selesai=false;
+const cek=()=>{const p=P[$('#pixP').value];if(!p){$('#pixI').textContent='';return}
+ const total=sel.filter((_,i)=>p[i]==='1').length,isi=sel.filter((x,i)=>p[i]==='1'&&x.style.background).length;
+ $('#pixI').textContent=isi<total?`${isi} dari ${total} kotak bertitik sudah diwarnai.`:'Polanya lengkap! ✨';if(isi===total&&!selesai)bunyi(523,659,784);selesai=isi===total};
+$('#pixP').onchange=()=>{const p=P[$('#pixP').value];selesai=false;sel.forEach((x,i)=>{x.style.background='';x.classList.toggle('pola',p[i]==='1')});cek()};
+const warnai=x=>{if(x&&x.classList.contains('px')){x.style.background=pc;cek()}};
+let tekan=false;pix.addEventListener('pointerdown',e=>{tekan=true;warnai(e.target)});addEventListener('pointerup',()=>{if(tekan){tekan=false;mark();save()}});
+addEventListener('pointercancel',()=>tekan=false);
+pix.addEventListener('pointermove',e=>{if(tekan)warnai(document.elementFromPoint(e.clientX,e.clientY))});
+pix.addEventListener('click',cek);$('#pixClr').addEventListener('click',()=>{selesai=false;cek()});$('#pixRnd').addEventListener('click',cek);
+})();
