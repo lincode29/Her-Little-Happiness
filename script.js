@@ -2603,14 +2603,14 @@ const SONGS=[
 ];
 const M={Happy:[0,4],Sad:[6,1],Angry:[1,8],Anxious:[6,8],Tired:[5,1],Relaxed:[3,1],Excited:[0,7],'Need Motivation':[7]};
 const A={Studying:[2,3],Reading:[9,8],Sleeping:[5,8],Journaling:[3,9],Relaxing:[1,6],'Morning Routine':[0,7],'Self-Care':[4,6],Working:[2,3]};
-const au=new Audio();let list=[],i=-1,shuf=false,rep=false;au.volume=.7;
+const au=new Audio();let list=[],i=-1,shuf=false,rep=false,obj='';au.volume=.7;
 const t=n=>isFinite(n)?Math.floor(n/60)+':'+pad(Math.floor(n%60)):'0:00';
 const msg=x=>$('#mMsg').textContent=x;
 const draw=()=>$('#mList').innerHTML=list.length?list.map((x,n)=>`<button class="mitem${n===i?' on':''}" data-n="${n}">${n===i?'🎶':'♪'} ${esc(x.judul)} · ${esc(x.penyanyi)}</button>`).join(''):'<p>Belum ada lagu di playlist ini ♡</p>';
-function open(name,ids){au.pause();au.removeAttribute('src');i=-1;list=SONGS.filter(x=>ids.includes(x.kategori));$('#mListName').textContent=name;$('#mTitle').textContent='Pilih lagu';$('#mArtist').textContent='';$('#mCover').hidden=true;$('#mArt').hidden=false;msg('');draw()}
+function open(name,ids){au.pause();au.removeAttribute('src');URL.revokeObjectURL(obj);i=-1;list=SONGS.filter(x=>ids.includes(x.kategori));$('#mListName').textContent=name;$('#mTitle').textContent='Pilih lagu';$('#mArtist').textContent='';$('#mCover').hidden=true;$('#mArt').hidden=false;msg('');draw()}
 function play(){au.play().catch(()=>msg('Lagu tidak bisa diputar. Periksa URL atau file audionya.'))}
-function load(n){i=n;const x=list[i];$('#mTitle').textContent=x.judul;$('#mArtist').textContent=x.penyanyi;$('#mCover').hidden=!x.cover;$('#mArt').hidden=!!x.cover;if(x.cover)$('#mCover').src=x.cover;draw();msg('');if(!x.audio){au.pause();au.removeAttribute('src');return msg('Sumber audio lagu ini belum diisi.')}au.src=x.audio;play()}
-function step(d){if(!list.length)return msg('Playlist ini masih kosong. Tambahkan lagu di script.js.');let n=(i+d+list.length)%list.length;if(shuf&&list.length>1)do n=Math.floor(Math.random()*list.length);while(n===i);load(n)}
+function load(n){i=n;const x=list[i];$('#mTitle').textContent=x.judul;$('#mArtist').textContent=x.penyanyi;$('#mCover').hidden=!x.cover;$('#mArt').hidden=!!x.cover;if(x.cover)$('#mCover').src=x.cover;draw();msg('');if(x.id){au.pause();au.removeAttribute('src');return window.HLHM.file(x.id).then(b=>{if(list[i]?.id!==x.id)return;URL.revokeObjectURL(obj);au.src=obj=URL.createObjectURL(b);play()}).catch(()=>msg('File lagu tidak ditemukan atau rusak.'))}if(!x.audio){au.pause();au.removeAttribute('src');return msg('Sumber audio lagu ini belum diisi.')}au.src=x.audio;play()}
+function step(d){if(!list.length)return msg('Playlist ini masih kosong. Tambahkan lagu di Perpustakaanku.');let n=(i+d+list.length)%list.length;if(shuf&&list.length>1)do n=Math.floor(Math.random()*list.length);while(n===i);load(n)}
 $('#mPlay').onclick=()=>{if(i<0)return step(1);if(!au.getAttribute('src'))return msg('Sumber audio belum tersedia.');au.paused?play():au.pause()};
 $('#mNext').onclick=()=>step(1);$('#mPrev').onclick=()=>step(-1);
 $('#mShuf').onclick=e=>{shuf=!shuf;e.target.textContent='🔀 Acak'+(shuf?' ✓':'')};
@@ -2623,6 +2623,12 @@ au.onended=()=>rep?play():step(1);au.onerror=()=>{if(au.getAttribute('src'))msg(
 $('#mList').onclick=e=>{const b=e.target.closest('[data-n]');if(b)load(+b.dataset.n)};
 [['#mCat',Object.fromEntries(C.map((c,n)=>[c,[n]]))],['#mMood',M],['#mAct',A]].forEach(([el,o])=>{$(el).innerHTML=Object.keys(o).map(k=>`<button class="btn ghost sm">${k}</button>`).join('');$(el).onclick=e=>{const k=e.target.textContent;if(o[k])open(k,o[k])}});
 open(C[0],[0]);
+/* Penghubung untuk music-plus.js: tetap satu pemutar */
+window.HLHM={play(name,l,n){open(name,[]);list=l;load(n)},
+sync(m){const cur=list[i],next=list.map(x=>x.id?m.get(x.id):x).filter(Boolean);
+if(cur?.id&&!m.has(cur.id))open($('#mListName').textContent,[]);
+else if(cur){const x=cur.id?m.get(cur.id):cur;i=next.indexOf(x);$('#mTitle').textContent=x.judul;$('#mArtist').textContent=x.penyanyi;$('#mCover').hidden=!x.cover;$('#mArt').hidden=!!x.cover;if(x.cover)$('#mCover').src=x.cover}
+list=next;draw()}};
 })();
 
 /* ===== ACADEMIC LEARNING CENTER ===== */

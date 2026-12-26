@@ -420,3 +420,9 @@ input:not([type=range]):not([type=checkbox]),select,textarea{font:inherit;font-s
 .hk.buka>.hk-p{grid-template-rows:1fr;visibility:visible}
 .hk-p>div{min-width:0;min-height:0;overflow:hidden}.hk.penuh>.hk-p>div{overflow:visible}
 #hw>.hk>h3,#hOld>.hk>h3{margin:28px 0 8px}#hOld>.hk>h3{font-size:1.5rem}
+
+/* ===== Music Corner: perpustakaan & koleksi ===== */
+.mx ul{list-style:none;padding:0}.mx li{border-bottom:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}.mx small{display:block;color:var(--soft)}
+.mx input:not([type=checkbox]),.mx select{box-sizing:border-box;width:100%;padding:10px 14px;margin:6px 0;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit}
+.mx form.mrow input{flex:1;min-width:0;width:auto}.mx fieldset{border:1px solid var(--line);border-radius:14px;margin:8px 0}.mx .chk{display:inline-block;margin:4px 12px 4px 0}
+.mx summary{cursor:pointer;font-weight:700}.mx [aria-pressed=true]{background:var(--pink)}

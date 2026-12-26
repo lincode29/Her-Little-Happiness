@@ -1,0 +1,122 @@
+/* Music Corner: perpustakaan lokal, kategori, favorit, saran lagu. Data di IndexedDB "hlh_music". */
+(()=>{
+const P=window.HLHM,player=document.querySelector('#music .card');
+if(!P||!player)return;
+const TABS={lib:'Perpustakaanku',cat:'Kategoriku',fav:'Favorit',fcat:'Kategori Favorit',sug:'Saran Lagu'};
+const HOSTS=['youtube.com','youtu.be','spotify.com','spotify.link','music.apple.com','soundcloud.com','deezer.com','joox.com','tidal.com','bandcamp.com'];
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const low=s=>String(s).trim().toLowerCase();
+let db,songs=[],cats=[],sugs=[],tab='lib',q='',cur='',edit=null,busy=false;
+const covers=new Map();
+const box=document.createElement('div');box.className='card mx';
+box.innerHTML='<div class="mrow" data-tabs></div><p data-msg role="status"></p><div data-body></div>';
+player.after(box);
+const $b=s=>box.querySelector(s),say=t=>$b('[data-msg]').textContent=t;
+
+const ready=new Promise((ok,no)=>{const r=indexedDB.open('hlh_music',1);
+ r.onupgradeneeded=()=>['songs','files','cats','sug'].forEach(s=>r.result.createObjectStore(s,{keyPath:'id'}));
+ r.onsuccess=()=>ok(db=r.result);r.onerror=()=>no(r.error)});
+const write=ops=>new Promise((ok,no)=>{const t=db.transaction([...new Set(ops.map(o=>o[0]))],'readwrite');
+ t.oncomplete=ok;t.onabort=()=>no(t.error);ops.forEach(([s,m,v])=>t.objectStore(s)[m](v))});
+const read=(s,id)=>ready.then(()=>new Promise((ok,no)=>{const o=db.transaction(s).objectStore(s),r=id?o.get(id):o.getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
+P.file=async id=>{const f=await read('files',id);if(!f?.blob)throw new Error('hilang');return f.blob};
+
+const drop=id=>{if(covers.has(id)){URL.revokeObjectURL(covers.get(id));covers.delete(id)}};
+const cover=s=>{if(!s.img)return'';if(!covers.has(s.id))covers.set(s.id,URL.createObjectURL(s.img));return covers.get(s.id)};
+const put=({cover,...s})=>['songs','put',s];
+const key=()=>tab==='fcat'?'favCats':'cats';
+const kind=()=>tab==='fcat'?'f':'c';
+const isCat=()=>tab==='cat'||tab==='fcat';
+const view=()=>songs.filter(s=>(tab==='lib'||(tab==='fav'?s.fav:s[key()].includes(cur)))&&low(s.judul+' '+s.penyanyi).includes(low(q)));
+const btn=(a,t,id='',label='')=>`<button type="button" class="btn ghost sm" data-a="${a}" data-id="${E(id)}"${label?` aria-label="${label}" title="${label}"`:''}>${t}</button>`;
+const chk=(c,on)=>`<label class="chk"><input type="checkbox" name="kat" value="${E(c.id)}"${on?' checked':''}> ${E(c.nama)}</label>`;
+const rows=()=>view().map(s=>`<li><b>${E(s.judul)}</b><small>${E(s.penyanyi)}</small><div class="mrow">${btn('play','▶ Putar',s.id)}${btn('fav',s.fav?'❤️':'🤍',s.id,s.fav?'Hapus dari favorit':'Tambah ke favorit')}${btn('edit','✏️ Edit',s.id)}${isCat()?btn('out','Keluarkan',s.id):''}${btn('del','🗑️',s.id,'Hapus lagu')}</div></li>`).join('')||`<li>${q?'Tidak ada lagu yang cocok.':tab==='fav'?'Belum ada favorit. Ketuk 🤍 pada lagu ♡':'Belum ada lagu di sini ♡'}</li>`;
+const search=()=>`<input type="search" data-q placeholder="Cari judul atau penyanyi" aria-label="Cari lagu" value="${E(q)}"><ul data-list>${rows()}</ul>`;
+
+function songForm(){const s=edit||{judul:'',penyanyi:'',cats:[]};
+ return `<details${edit?' open':''}><summary>${edit?'Edit lagu':'+ Tambah lagu dari perangkat'}</summary><form data-f="song">
+ <label>File audio (MP3, WAV, OGG)${edit?', kosongkan bila tidak diganti':''}<input type="file" name="audio" accept=".mp3,.wav,.ogg"${edit?'':' required'}></label>
+ <label>Judul lagu<input name="judul" required maxlength="100" value="${E(s.judul)}"></label>
+ <label>Penyanyi<input name="penyanyi" required maxlength="100" value="${E(s.penyanyi)}"></label>
+ <label>Gambar sampul (opsional)<input type="file" name="img" accept="image/*"></label>
+ <fieldset><legend>Kategori</legend><span data-cats>${cats.filter(c=>c.kind==='c').map(c=>chk(c,s.cats.includes(c.id))).join('')}</span><input name="baru" maxlength="50" placeholder="Nama kategori baru" aria-label="Nama kategori baru">${btn('newcat','Buat kategori')}</fieldset>
+ <button class="btn sm">Simpan lagu</button> ${edit?btn('cancel','Batal'):''}</form></details>`}
+
+function catView(){const list=cats.filter(c=>c.kind===kind()),c=list.find(x=>x.id===cur);
+ let h=`<form data-f="cat" class="mrow"><input name="nama" required maxlength="50" placeholder="Nama kategori baru" aria-label="Nama kategori baru"><button class="btn sm">Tambah kategori</button></form>
+ <div class="mrow">${list.map(x=>btn('open',`${E(x.nama)} (${songs.filter(s=>s[key()].includes(x.id)).length})`,x.id)).join('')||'Belum ada kategori.'}</div>`;
+ if(c){const rest=songs.filter(s=>!s[key()].includes(cur)&&(tab==='cat'||s.fav));
+  h+=`<h3>${E(c.nama)}</h3><div class="mrow">${btn('ren','Ganti nama',cur)}${btn('delcat','Hapus kategori',cur)}</div>
+  <select data-add aria-label="Tambah lagu ke kategori"><option value="">+ Tambah lagu${tab==='fcat'?' favorit':''} ke kategori ini</option>${rest.map(s=>`<option value="${E(s.id)}">${E(s.judul)} · ${E(s.penyanyi)}</option>`).join('')}</select>${search()}`}
+ return h}
+
+const sugView=()=>`<form data-f="sug"><label>Judul lagu<input name="judul" required maxlength="100"></label><label>Penyanyi<input name="penyanyi" required maxlength="100"></label><label>Link musik<input name="link" type="url" required placeholder="https://open.spotify.com/..."></label><button class="btn sm">Kirim saran</button></form>
+ <ul>${sugs.map(s=>`<li><b>${E(s.judul)}</b><small>${E(s.penyanyi)}</small><a href="${E(s.link)}" target="_blank" rel="noopener noreferrer">${E(s.link)}</a><div class="mrow">${btn('delsug','Hapus',s.id)}</div></li>`).join('')||'<li>Belum ada saran lagu. Tulis yang pertama ♡</li>'}</ul>`;
+
+function render(){
+ $b('[data-tabs]').innerHTML=Object.entries(TABS).map(([k,v])=>`<button type="button" class="btn ghost sm" data-a="tab" data-id="${k}" aria-pressed="${k===tab}">${v}</button>`).join('');
+ $b('[data-body]').innerHTML=tab==='sug'?sugView():isCat()?catView():(tab==='lib'?songForm():'')+search()}
+
+async function refresh(){
+ const [a,b,c]=await Promise.all(['songs','cats','sug'].map(s=>read(s)));
+ songs=a.filter(s=>s?.id&&s.judul).map(s=>({...s,cats:s.cats||[],favCats:s.favCats||[],cover:cover(s)}));
+ cats=b.filter(x=>x?.id&&x.nama);sugs=c.filter(x=>x?.link&&/^https:/.test(x.link));
+ P.sync(new Map(songs.map(s=>[s.id,s])));render()}
+
+async function addCat(nama,k){nama=nama.trim();
+ if(!nama)throw new Error('Isi nama kategori dulu.');
+ if(cats.some(c=>c.kind===k&&low(c.nama)===low(nama)))throw new Error('Nama kategori itu sudah ada.');
+ const c={id:uid(),nama,kind:k};await write([['cats','put',c]]);cats.push(c);return c}
+
+const playable=f=>new Promise(ok=>{const a=new Audio(),u=URL.createObjectURL(f);
+ const end=v=>{clearTimeout(t);a.onloadedmetadata=a.onerror=null;a.removeAttribute('src');URL.revokeObjectURL(u);ok(v)},t=setTimeout(end,8000,false);
+ a.preload='metadata';a.onloadedmetadata=()=>end(true);a.onerror=()=>end(false);a.src=u});
+
+async function submit(form){const v=form.elements,type=form.dataset.f;
+ if(type==='cat'){cur=(await addCat(v.nama.value,kind())).id;await refresh();return say('Kategori dibuat ♡')}
+ const judul=v.judul.value.trim(),penyanyi=v.penyanyi.value.trim();
+ if(!judul||!penyanyi)throw new Error('Judul dan penyanyi wajib diisi.');
+ const same=x=>low(x.judul)===low(judul)&&low(x.penyanyi)===low(penyanyi);
+ if(type==='sug'){let u;try{u=new URL(v.link.value.trim())}catch{throw new Error('Link tidak valid.')}
+  if(u.protocol!=='https:'||u.pathname.length<2||!HOSTS.some(h=>u.hostname===h||u.hostname.endsWith('.'+h)))throw new Error('Gunakan link https dari YouTube, Spotify, Apple Music, SoundCloud, Deezer, JOOX, TIDAL, atau Bandcamp.');
+  if(sugs.some(x=>x.link===u.href||same(x)))throw new Error('Saran itu sudah ada.');
+  await write([['sug','put',{id:uid(),judul,penyanyi,link:u.href}]]);await refresh();return say('Saran tersimpan ♡')}
+ const f=v.audio.files[0],img=v.img.files[0],id=edit?.id||uid();
+ if(!edit&&!f)throw new Error('Pilih file audio dulu.');
+ if(songs.some(x=>x.id!==id&&same(x)))throw new Error('Lagu dengan judul dan penyanyi itu sudah ada.');
+ if(img&&!img.type.startsWith('image/'))throw new Error('Sampul harus berupa gambar.');
+ say('Menyimpan...');
+ if(f&&(!/\.(mp3|wav|ogg)$/i.test(f.name)||!await playable(f)))throw new Error('File tidak didukung atau tidak bisa diputar di browser ini.');
+ const old=songs.find(x=>x.id===id)||{fav:false,favCats:[]};
+ const s={...old,id,judul,penyanyi,img:img||old.img||null,cats:[...form.querySelectorAll('[name=kat]:checked')].map(x=>x.value)};
+ await write(f?[put(s),['files','put',{id,blob:f}]]:[put(s)]);
+ if(img)drop(id);edit=null;await refresh();say('Lagu tersimpan ♡')}
+
+async function act(a,id){const s=songs.find(x=>x.id===id),c=cats.find(x=>x.id===id);
+ if(a==='tab'){tab=id;q=cur='';edit=null;say('');return render()}
+ if(a==='open'){cur=id;q='';return render()}
+ if(a==='cancel'){edit=null;return render()}
+ if(a==='edit'){edit=s;tab='lib';q='';render();return $b('details').scrollIntoView({block:'nearest'})}
+ if(a==='play'){const l=view();return P.play(cats.find(x=>x.id===cur)?.nama||TABS[tab],l,l.findIndex(x=>x.id===id))}
+ if(a==='newcat'){const i=$b('[name=baru]'),n=await addCat(i.value,'c');$b('[data-cats]').insertAdjacentHTML('beforeend',chk(n,true));i.value='';return say('Kategori dibuat ♡')}
+ if(a==='fav'){const fav=!s.fav;await write([put({...s,fav,favCats:fav?s.favCats:[]})])}
+ if(a==='out')await write([put({...s,[key()]:s[key()].filter(x=>x!==cur)})]);
+ if(a==='del'){if(!confirm(`Hapus permanen "${s.judul}" beserta filenya?`))return;await write([['songs','delete',id],['files','delete',id]]);drop(id);if(edit?.id===id)edit=null}
+ if(a==='ren'){const n=prompt('Nama baru kategori:',c.nama)?.trim();if(!n)return;
+  if(cats.some(x=>x.id!==id&&x.kind===c.kind&&low(x.nama)===low(n)))throw new Error('Nama kategori itu sudah ada.');
+  await write([['cats','put',{...c,nama:n.slice(0,50)}]])}
+ if(a==='delcat'){if(!confirm(`Hapus kategori "${c.nama}"? Lagunya tetap ada.`))return;const k=key();
+  await write([['cats','delete',id],...songs.filter(x=>x[k].includes(id)).map(x=>put({...x,[k]:x[k].filter(y=>y!==id)}))]);cur=''}
+ if(a==='delsug'){if(!confirm('Hapus saran ini?'))return;await write([['sug','delete',id]])}
+ await refresh()}
+
+// satu antrean agar klik ganda tidak menyimpan dua kali
+async function run(fn){if(busy)return;busy=true;try{await ready;await fn()}catch(e){say(e?.name==='QuotaExceededError'?'Penyimpanan perangkat penuh. Hapus beberapa lagu lalu coba lagi.':e?.message||'Penyimpanan gagal.')}finally{busy=false}}
+box.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){say('');run(()=>act(b.dataset.a,b.dataset.id))}});
+box.addEventListener('submit',e=>{e.preventDefault();run(()=>submit(e.target))});
+box.addEventListener('input',e=>{if(e.target.matches('[data-q]')){q=e.target.value;$b('[data-list]').innerHTML=rows()}});
+box.addEventListener('change',e=>{if(e.target.matches('[data-add]')&&e.target.value)run(async()=>{const s=songs.find(x=>x.id===e.target.value),k=key();await write([put({...s,[k]:[...new Set([...s[k],cur])]})]);await refresh()})});
+render();run(refresh);
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
