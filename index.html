@@ -6,6 +6,7 @@
 <title>Her Little Happiness – Your Self-Care & Happy Space</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Nunito+Sans:wght@400;600;800&family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="letter-year.css">
 </head>
 <body class="lock">
 <div id="intro"><div><p class="chip">Welcome ♡</p><div class="iname">Aulia Shafira</div><p>mempersembahkan</p><h1>Her Little Happiness</h1><p class="lead" style="margin:0 auto 22px">Your Self-Care &amp; Happy Space</p><button class="btn" id="enter">Masuk ke Happy Space 🌸</button></div></div>
@@ -32,6 +33,23 @@
   </div>
   <div class="art" aria-hidden="true"><div class="blob"><span class="big">🌷</span><i>🦋</i><i>🎀</i><i>☁️</i><i>⭐</i><i>💗</i><i>🌸</i></div></div>
 </div></section>
+
+<section id="letter-year" data-g="home" class="ly"><div class="wrap"><div class="ly-card">
+<h2>A Letter to This Year ♡</h2>
+<p>Surat untuk Tahun Ini. Ceritakan apa saja yang kamu lewati: yang manis, yang berat, atau yang belum sempat terucap.</p>
+<button type="button" class="btn" id="lyOpen" aria-expanded="false" aria-controls="lyForm">Write Your Letter ♡</button>
+<div id="lyDone" role="status" tabindex="-1" hidden><h3>Suratmu sudah sampai 🌸</h3><p>Terima kasih sudah bercerita. Semoga tahun depan memperlakukanmu dengan lembut.</p></div>
+<form id="lyForm" class="ly-paper" novalidate hidden>
+<p>Dear this year, ✿</p>
+<details><summary>Butuh inspirasi? (boleh dilewati)</summary><p>Kenangan dan momen berarti, perjalananmu, rasa syukur dan bahagia, kecewa dan harapan yang belum terwujud, masa sedih atau sulit, penyesalan, kehilangan dan perubahan, perasaan yang belum pernah kamu ungkapkan, memaafkan dan menerima, pencapaian dan pelajaran, serta harapan untuk tahun depan.</p></details>
+<label for="lyText">Suratmu</label><textarea id="lyText" placeholder="Tulis sebebasmu..."></textarea>
+<small id="lyCount"></small>
+<label for="lyName">Nama (opsional)</label><input type="text" id="lyName" maxlength="80">
+<label class="ly-check"><input type="checkbox" id="lyAnon"> Kirim sebagai anonim</label>
+<p class="mini">Surat hanya bisa dibaca pemilik website. Draf disimpan di perangkat ini sampai terkirim.</p>
+<div class="ly-act"><button class="btn" id="lySend">Kirim surat ♡</button><button type="button" class="btn ghost" id="lyClose">Tutup</button></div>
+<p id="lyMsg" role="status"></p>
+</form></div></div></section>
 
 <section id="hub" data-g="home" class="sec"><div class="wrap"><h2>Pilih bagianmu <small>Ketuk salah satu untuk membukanya</small></h2><div class="hubg">
 <button class="gcard" data-go="kesehatan"><span>🩺</span><b>Kesehatan</b><small>Health Corner · Period Care · Saran Kesehatan Lengkap</small></button>
@@ -237,5 +255,7 @@
 <button id="top" class="ib" aria-label="Kembali ke atas">↑</button>
 <div id="toast" role="status"></div>
 <script src="script.js"></script>
+<script src="config.js"></script>
+<script src="letter-year.js"></script>
 </body>
 </html>

@@ -1,0 +1,13 @@
+.ly{padding:24px 0}
+.ly-card{max-width:760px;margin:auto;text-align:center;padding:36px 24px;border:1px solid var(--line);border-radius:28px;background:linear-gradient(150deg,var(--pink),var(--card) 45%,var(--lav));box-shadow:var(--sh)}
+.ly h2,.ly h3{font-family:Fraunces,serif}
+.ly-card>p{margin:8px auto 18px;max-width:52ch}
+.ly-paper{margin-top:22px;text-align:left;background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:22px}
+.ly-paper label{display:block;font-weight:700;margin-top:14px}
+.ly-paper details{margin-bottom:8px}.ly-paper summary{cursor:pointer;font-weight:700;min-height:32px}
+.ly-paper textarea,.ly-paper input[type=text]{width:100%;margin-top:6px;padding:12px;font:1rem/32px 'Nunito Sans',sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px}
+.ly-paper textarea{min-height:360px;resize:vertical;padding:0 14px;background:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px) local,var(--card)}
+.ly-paper .ly-check{display:flex;gap:8px;align-items:center;font-weight:400;min-height:44px}
+.ly [hidden]{display:none}
+.ly-act{display:flex;flex-wrap:wrap;gap:10px}
+#lyMsg{margin-top:12px;font-weight:700}
