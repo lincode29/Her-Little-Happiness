@@ -287,3 +287,12 @@ input:not([type=range]):not([type=checkbox]),select,textarea{font:inherit;font-s
 .baca th,.baca td{border:1px solid var(--line);padding:8px;text-align:left;overflow-wrap:anywhere}
 .soal{border-top:1px solid var(--line);padding:12px 0}
 .lnav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;max-width:740px;margin:16px auto}
+
+/* ===== Gejala lainnya ===== */
+.gl{margin-top:14px}.gl label{font-weight:800}
+.gl-row{display:flex;flex-wrap:wrap;gap:8px}.gl-row input{flex:1 1 200px;min-width:0}
+#csList{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+#csList li{display:flex;align-items:center;gap:4px;padding:2px 4px 2px 12px;background:var(--pink);border-radius:99px;max-width:100%}
+#csList span,#perList li{overflow-wrap:anywhere}
+#csList button{border:0;background:none;color:var(--ink);min-width:36px;min-height:36px;cursor:pointer}
+#perList .ent>div{min-width:0}

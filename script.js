@@ -485,22 +485,60 @@ function cal(){
 }
 $('#prev').onclick=()=>{cm.setMonth(cm.getMonth()-1);cal()};
 $('#next').onclick=()=>{cm.setMonth(cm.getMonth()+1);cal()};
-$('#cal').onclick=e=>{const d=e.target.dataset&&e.target.dataset.d;if(d){$('#pS').value=d;toast('Tanggal dipilih di diary 🌷')}};
+$('#cal').onclick=e=>{const d=e.target.dataset&&e.target.dataset.d;if(d){if(ubahPer)isiForm(null);$('#pS').value=d;toast('Tanggal dipilih di diary 🌷')}};
+/* Gejala tambahan disimpan bersama gejala pilihan di p.sy */
+let lain=[],ubahCs=-1,ubahPer=null;
+const rapi=t=>t.trim().replace(/\s+/g,' '),sama=(a,b)=>rapi(a).toLowerCase()===rapi(b).toLowerCase();
+const dipilih=()=>[...[...document.querySelectorAll('#syms input:checked')].map(i=>i.value),...lain];
+function csRender(){
+  $('#csList').innerHTML=lain.map((t,i)=>`<li><span>${esc(t)}</span><button type="button" data-u="${i}" aria-label="Ubah ${esc(t)}">✏️</button><button type="button" data-x="${i}" aria-label="Hapus ${esc(t)}">✕</button></li>`).join('');
+  const a=dipilih();$('#csAll').textContent=a.length?'Gejala dipilih: '+a.join(', '):'';
+  $('#csAdd').textContent=ubahCs<0?'+ Tambah Gejala':'Simpan perubahan';
+}
+function csTambah(){
+  const t=rapi($('#cs').value),pesan=m=>$('#csMsg').textContent=m;
+  if(!t){pesan('Tuliskan gejalanya dulu, ya.');return false}
+  const bawaan=[...document.querySelectorAll('#syms input')].find(i=>sama(i.value,t));
+  if(lain.some((x,i)=>i!==ubahCs&&sama(x,t))||(bawaan&&bawaan.checked)){pesan('Gejala itu sudah ada.');return false}
+  if(bawaan){bawaan.checked=true;if(ubahCs>=0)lain.splice(ubahCs,1);pesan('Gejala itu ada di daftar, jadi sudah dicentang.')}
+  else if(ubahCs>=0){lain[ubahCs]=t;pesan('Gejala diperbarui.')}
+  else{lain.push(t);pesan('Gejala ditambahkan.')}
+  ubahCs=-1;$('#cs').value='';csRender();return true;
+}
+$('#csAdd').onclick=csTambah;
+$('#cs').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();csTambah()}};
+$('#syms').onchange=csRender;
+$('#csList').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.u!==undefined){ubahCs=+b.dataset.u;$('#cs').value=lain[ubahCs];$('#cs').focus()}
+  else{lain.splice(+b.dataset.x,1);ubahCs=-1;$('#cs').value='';$('#csMsg').textContent='Gejala dihapus. Simpan catatan untuk menyimpan perubahan.'}
+  csRender()};
+function isiForm(p){
+  ubahPer=p?p.s:null;ubahCs=-1;
+  $('#pS').value=p?p.s:'';$('#pE').value=p?p.e||'':'';$('#pN').value=p?p.n||'':'';$('#cs').value='';$('#csMsg').textContent='';
+  if(p){$('#com').value=p.c;$('#comV').textContent=p.c;$('#pM').value=p.m}
+  const sy=p?p.sy||[]:[],box=[...document.querySelectorAll('#syms input')];
+  box.forEach(i=>i.checked=sy.includes(i.value));
+  lain=sy.filter(v=>!box.some(i=>i.value===v));
+  $('#pCancel').hidden=!p;$('#pSave').textContent=p?'Perbarui catatan':'Simpan catatan';csRender();
+}
+$('#pCancel').onclick=()=>isiForm(null);
 function perList(){
   const l=[...S.per].sort((a,b)=>b.s.localeCompare(a.s));
-  $('#perList').innerHTML=l.length?l.map(p=>`<div class="ent"><div><b>${longDate(p.s)}${p.e?' – '+longDate(p.e):''}</b><br>${M[p.m][0]} ${M[p.m][1]} · Kenyamanan ${p.c}/5${p.sy.length?'<br>Gejala: '+p.sy.join(', '):''}${p.n?'<br><i>'+esc(p.n)+'</i>':''}</div><button data-s="${p.s}" aria-label="Hapus">🗑️</button></div>`).join(''):'<p class="mini">Belum ada catatan haid.</p>';
+  $('#perList').innerHTML=l.length?l.map(p=>`<div class="ent"><div><b>${longDate(p.s)}${p.e?' – '+longDate(p.e):''}</b><br>${M[p.m][0]} ${M[p.m][1]} · Kenyamanan ${p.c}/5${p.sy&&p.sy.length?'<br>Gejala yang dirasakan:<ul>'+p.sy.map(v=>`<li>${esc(v)}</li>`).join('')+'</ul>':''}${p.n?'<br><i>'+esc(p.n)+'</i>':''}</div><span><button data-e="${p.s}" aria-label="Ubah catatan">✏️</button> <button data-s="${p.s}" aria-label="Hapus">🗑️</button></span></div>`).join(''):'<p class="mini">Belum ada catatan haid.</p>';
 }
 $('#pSave').onclick=()=>{
   const s=$('#pS').value,e=$('#pE').value;
   if(!s){toast('Isi hari pertama dulu ya 🌷');return}
   if(e&&e<s){toast('Hari terakhir tidak boleh sebelum hari pertama');return}
-  S.per=S.per.filter(p=>p.s!==s);
-  S.per.push({s,e,sy:[...document.querySelectorAll('#syms input:checked')].map(i=>i.value),c:+$('#com').value,m:+$('#pM').value,n:$('#pN').value.trim()});
+  if($('#cs').value.trim()&&!csTambah())return;
+  if(ubahPer&&s!==ubahPer&&S.per.some(p=>p.s===s)){toast('Tanggal itu sudah punya catatan lain');return}
+  S.per=S.per.filter(p=>p.s!==s&&p.s!==ubahPer);
+  S.per.push({s,e,sy:dipilih(),c:+$('#com').value,m:+$('#pM').value,n:$('#pN').value.trim()});
   mark();save();perList();cal();progress();toast('Catatan haid tersimpan 🌙');
-  $('#pN').value='';$('#pE').value='';document.querySelectorAll('#syms input').forEach(i=>i.checked=false);
+  isiForm(null);$('#pS').value=s;
 };
-$('#perList').onclick=e=>{const b=e.target.closest('button');if(b){S.per=S.per.filter(p=>p.s!==b.dataset.s);save();perList();cal();toast('Catatan dihapus')}};
-$('#perDel').onclick=()=>{if(confirm('Hapus semua data haid dari perangkat ini?')){S.per=[];save();perList();cal();toast('Data haid dihapus')}};
+$('#perList').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.e){isiForm(S.per.find(p=>p.s===b.dataset.e));$('#pS').scrollIntoView({block:'center'})}else if(b){if(b.dataset.s===ubahPer)isiForm(null);S.per=S.per.filter(p=>p.s!==b.dataset.s);save();perList();cal();toast('Catatan dihapus')}};
+$('#perDel').onclick=()=>{if(confirm('Hapus semua data haid dari perangkat ini?')){isiForm(null);S.per=[];save();perList();cal();toast('Data haid dihapus')}};
 cal();perList();
 
 /* ---------- Fun corner ---------- */

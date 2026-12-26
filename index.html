@@ -82,11 +82,14 @@
       <h3>My Period Diary</h3>
       <label>Hari pertama<input type="date" id="pS"></label>
       <label>Hari terakhir (boleh dikosongkan dulu)<input type="date" id="pE"></label>
-      <fieldset><legend>Gejala yang dirasakan</legend><div id="syms" class="chips"></div></fieldset>
+      <fieldset><legend>Gejala yang dirasakan</legend><div id="syms" class="chips"></div>
+      <div class="gl"><label for="cs">Gejala lainnya</label><p class="mini">Tidak menemukan gejala yang kamu rasakan dalam daftar? Kamu bisa menambahkannya sendiri di sini.</p>
+      <div class="gl-row"><input type="text" id="cs" maxlength="80" placeholder="Tuliskan gejala yang kamu rasakan..."><button type="button" class="btn ghost" id="csAdd">+ Tambah Gejala</button></div>
+      <p class="mini" id="csMsg" role="status"></p><ul id="csList"></ul></div><p class="mini" id="csAll"></p></fieldset>
       <label>Tingkat kenyamanan: <b id="comV">3</b>/5<input type="range" id="com" min="1" max="5" value="3"></label>
       <label>Mood<select id="pM"></select></label>
       <label>Catatan pribadi<textarea id="pN" rows="3" placeholder="Hari ini aku merasa..."></textarea></label>
-      <button class="btn" id="pSave">Simpan catatan</button>
+      <button class="btn" id="pSave">Simpan catatan</button> <button type="button" class="btn ghost" id="pCancel" hidden>Batal mengubah</button>
     </div>
   </div>
   <div class="card"><h3>Riwayat diary</h3><div id="perList"></div><button class="btn ghost sm" id="perDel">Hapus semua data haid</button></div>
