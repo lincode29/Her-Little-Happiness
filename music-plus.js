@@ -25,6 +25,18 @@ P.file=async id=>{const f=await read('files',id);if(!f?.blob)throw new Error('hi
 const drop=id=>{if(covers.has(id)){URL.revokeObjectURL(covers.get(id));covers.delete(id)}};
 const cover=s=>{if(!s.img)return'';if(!covers.has(s.id))covers.set(s.id,URL.createObjectURL(s.img));return covers.get(s.id)};
 const put=({cover,...s})=>['songs','put',s];
+P.removeLocal=ids=>run(async()=>{await write(ids.flatMap(id=>[['songs','delete',id],['files','delete',id]]));ids.forEach(drop);await refresh()});
+P.importFiles=(files,meta,step)=>run(async()=>{const bad=[];let ok=0;
+ for(const[k,f]of files.entries()){step(k,files.length,f.name);
+  try{if(!/\.(mp3|m4a|wav|ogg)$/i.test(f.name))throw'format tidak didukung';if(f.size>50e6)throw'lebih dari 50 MB';const dur=await playable(f);if(!dur)throw'tidak bisa diputar';
+   const m=await meta(f);if(songs.some(x=>low(x.judul)===low(m.judul)&&low(x.penyanyi)===low(m.penyanyi)))throw'sudah ada';
+   const id=uid();await write([put({id,...m,dur,img:null,cats:[],favCats:[],moods:[],acts:[],fav:false}),['files','put',{id,blob:f}]]);ok++;await refresh()}
+  catch(e){bad.push(f.name+': '+(e?.name==='QuotaExceededError'?'penyimpanan penuh':typeof e==='string'?e:'gagal disimpan'))}}
+ step(files.length,files.length,'',ok,bad)});
+P.patchLocal=a=>run(async()=>{const ops=a.flatMap(m=>{const s=songs.find(x=>x.id===m.id);return s?[put({...s,...m})]:[]});if(ops.length)await write(ops)});
+P.src.lokal=()=>{const names=a=>(a||[]).map(id=>cats.find(c=>c.id===id)?.nama).filter(Boolean);
+ return[...songs.map(s=>({key:'l'+s.id,title:s.judul,artist:s.penyanyi,cover:cover(s),cats:[...names(s.cats),...names(s.favCats)],moods:s.moods||[],acts:s.acts||[],from:'Musikku',dur:s.dur,added:parseInt(s.id.slice(0,8),36),fav:!!s.fav,track:s,toggle:()=>run(()=>act('fav',s.id))})),
+ ...sugs.map(x=>({key:'s'+x.id,title:x.judul,artist:x.penyanyi,cats:[],moods:[],acts:[],from:'Saran lagu',link:x.link}))]};
 const key=()=>tab==='fcat'?'favCats':'cats';
 const kind=()=>tab==='fcat'?'f':'c';
 const isCat=()=>tab==='cat'||tab==='fcat';
@@ -36,11 +48,12 @@ const search=()=>`<input type="search" data-q placeholder="Cari judul atau penya
 
 function songForm(){const s=edit||{judul:'',penyanyi:'',cats:[]};
  return `<details${edit?' open':''}><summary>${edit?'Edit lagu':'+ Tambah lagu dari perangkat'}</summary><form data-f="song">
- <label>File audio (MP3, WAV, OGG)${edit?', kosongkan bila tidak diganti':''}<input type="file" name="audio" accept=".mp3,.wav,.ogg"${edit?'':' required'}></label>
+ <label>File audio (MP3, M4A, WAV, OGG)${edit?', kosongkan bila tidak diganti':''}<input type="file" name="audio" accept=".mp3,.m4a,.wav,.ogg"${edit?'':' required'}></label>
  <label>Judul lagu<input name="judul" required maxlength="100" value="${E(s.judul)}"></label>
  <label>Penyanyi<input name="penyanyi" required maxlength="100" value="${E(s.penyanyi)}"></label>
  <label>Gambar sampul (opsional)<input type="file" name="img" accept="image/*"></label>
  <fieldset><legend>Kategori</legend><span data-cats>${cats.filter(c=>c.kind==='c').map(c=>chk(c,s.cats.includes(c.id))).join('')}</span><input name="baru" maxlength="50" placeholder="Nama kategori baru" aria-label="Nama kategori baru">${btn('newcat','Buat kategori')}</fieldset>
+ ${[['mood','Mood',P.moods],['act','Aktivitas',P.acts]].map(([n,label,list])=>`<fieldset><legend>${label}</legend>${list.map(v=>`<label class="chk"><input type="checkbox" name="${n}" value="${E(v)}"${s[n+'s']?.includes(v)?' checked':''}> ${E(v)}</label>`).join('')}</fieldset>`).join('')}
  <button class="btn sm">Simpan lagu</button> ${edit?btn('cancel','Batal'):''}</form></details>`}
 
 function catView(){const list=cats.filter(c=>c.kind===kind()),c=list.find(x=>x.id===cur);
@@ -70,7 +83,7 @@ async function addCat(nama,k){nama=nama.trim();
  const c={id:uid(),nama,kind:k};await write([['cats','put',c]]);cats.push(c);return c}
 
 const playable=f=>new Promise(ok=>{const a=new Audio(),u=URL.createObjectURL(f);
- const end=v=>{clearTimeout(t);a.onloadedmetadata=a.onerror=null;a.removeAttribute('src');URL.revokeObjectURL(u);ok(v)},t=setTimeout(end,8000,false);
+ const end=v=>{if(v===true)v=a.duration||true;clearTimeout(t);a.onloadedmetadata=a.onerror=null;a.removeAttribute('src');URL.revokeObjectURL(u);ok(v)},t=setTimeout(end,8000,false);
  a.preload='metadata';a.onloadedmetadata=()=>end(true);a.onerror=()=>end(false);a.src=u});
 
 async function submit(form){const v=form.elements,type=form.dataset.f;
@@ -87,9 +100,10 @@ async function submit(form){const v=form.elements,type=form.dataset.f;
  if(songs.some(x=>x.id!==id&&same(x)))throw new Error('Lagu dengan judul dan penyanyi itu sudah ada.');
  if(img&&!img.type.startsWith('image/'))throw new Error('Sampul harus berupa gambar.');
  say('Menyimpan...');
- if(f&&(!/\.(mp3|wav|ogg)$/i.test(f.name)||!await playable(f)))throw new Error('File tidak didukung atau tidak bisa diputar di browser ini.');
+ let dur;if(f&&f.size>50e6)throw new Error('Ukuran file maksimal 50 MB.');
+ if(f&&(!/\.(mp3|m4a|wav|ogg)$/i.test(f.name)||!(dur=await playable(f))))throw new Error('File tidak didukung atau tidak bisa diputar di browser ini.');
  const old=songs.find(x=>x.id===id)||{fav:false,favCats:[]};
- const s={...old,id,judul,penyanyi,img:img||old.img||null,cats:[...form.querySelectorAll('[name=kat]:checked')].map(x=>x.value)};
+ const s={...old,dur:f?dur:old.dur,id,judul,penyanyi,img:img||old.img||null,cats:[...form.querySelectorAll('[name=kat]:checked')].map(x=>x.value),moods:[...form.querySelectorAll('[name=mood]:checked')].map(x=>x.value),acts:[...form.querySelectorAll('[name=act]:checked')].map(x=>x.value)};
  await write(f?[put(s),['files','put',{id,blob:f}]]:[put(s)]);
  if(img)drop(id);edit=null;await refresh();say('Lagu tersimpan ♡')}
 

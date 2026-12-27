@@ -15,3 +15,39 @@
 .qrow button:not(.mitem){min-width:40px;min-height:44px;border:0;background:none;color:var(--ink);cursor:pointer}
 .ms-mini{position:sticky;bottom:8px;z-index:5;display:flex;align-items:center;gap:8px;margin-right:56px;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh)}
 .ms-mini span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.gbar:not([data-g=music]) .ms-icons{display:none}
+.gbar[data-g=music]{flex-wrap:nowrap}
+.ms-icons{display:flex;flex:none;gap:8px;margin-left:auto}
+.ms-ic{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--acc);cursor:pointer}
+.ms-ic:hover,.ms-ic[aria-pressed=true]{background:var(--pink)}
+.ms-ic:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.ms-ic:active{transform:scale(.95)}
+.ms-tabs{scroll-margin-top:130px}
+.ms-tabs [hidden]{display:none}
+.ms-q{width:100%;min-height:52px;padding:0 20px;border:2px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font:inherit}
+.ms-q:focus{border-color:var(--acc)}
+.ms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.ms-res{display:flex;gap:12px;padding:12px;border:1px solid var(--line);border-radius:16px;text-align:left}
+.ms-res>img,.ms-res>span{display:grid;place-items:center;flex:none;width:64px;height:64px;border-radius:12px;object-fit:cover;background:var(--pink)}
+.ms-res>div{min-width:0;overflow-wrap:anywhere}
+.ms-res small{display:block}
+.ms-saved .qrow span{flex:1;min-width:0;overflow-wrap:anywhere;text-align:left}
+.ms-saved input{min-height:44px;min-width:0}
+.ms-saved{margin-top:12px}
+.grip{padding:10px 6px;cursor:grab;touch-action:none;user-select:none}
+#mLib ul{list-style:none;padding:0}
+#mLib select,#mLib input:not([type=checkbox]){min-height:44px;max-width:100%}
+#mLib summary{min-height:44px;cursor:pointer;font-weight:700}
+.ms-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);text-align:left}
+.ms-row>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.ms-row small{display:block}
+.ms-row input{width:22px;height:22px}
+.ms-mini{bottom:calc(76px + env(safe-area-inset-bottom,0px));margin-right:0}
+.ms-multi input,.ms-multi progress{width:100%;min-width:0}
+.ms-pl{display:grid;gap:8px;justify-items:start;text-align:left}
+.ms-pl img{width:96px;height:96px;border-radius:12px}
+.ms-pl textarea,.ms-pl input{max-width:100%;min-height:44px}
+.ms-pl{grid-template-columns:minmax(0,1fr)}
+.ms-pl textarea,.ms-pl label,.ms-pl input{box-sizing:border-box;width:100%;min-width:0}
+.ms-tabs{flex-wrap:wrap}
+.ms-tabs button{padding:0 10px}

@@ -28,5 +28,10 @@ box.onclick=e=>{const el=e.target.closest('[data-a]');if(!el)return;const{a,id}=
  keep();draw()};
 box.onchange=e=>{const s=e.target.dataset.add,n=e.target.value;if(s&&n){my.lists[n]=toggle(my.lists[n],s);keep();draw()}};
 draw();
-Promise.all([get('music_tags?select=*&order=name'),get('music_songs?select=*,music_song_tags(tag_id)&published=is.true&order=title')]).then(([t,s])=>{tags=t;songs=s;note=''}).catch(()=>note='Perpustakaan bersama belum bisa dimuat.').finally(draw);
+const item=s=>({sid:s.id,judul:s.title,penyanyi:s.artist,audio:url(s.audio_path),cover:s.cover_path&&url(s.cover_path)});
+let seq=0;
+const load=()=>{const n=++seq;return Promise.all([get('music_tags?select=*&order=name'),get('music_songs?select=*,music_song_tags(tag_id)&published=is.true&order=title')]).then(([t,s])=>{if(n!==seq)return;tags=t;songs=s;note=''}).catch(()=>{if(n===seq)note='Perpustakaan bersama belum bisa dimuat.'}).finally(()=>{if(n===seq)draw()})};
+P.src.publik=()=>songs.map(s=>{const of=k=>tags.filter(t=>t.kind===k&&ids(s).includes(t.id)).map(t=>t.name);return{key:'p'+s.id,title:s.title,artist:s.artist,cover:s.cover_path&&url(s.cover_path),cats:of('category'),moods:of('mood'),acts:of('activity'),from:'Musik Publik',added:Date.parse(s.created_at)||0,fav:my.fav.includes(s.id),track:item(s),toggle:()=>{my.fav=toggle(my.fav,s.id);keep();draw()}}});
+P.lists=()=>my.lists;P.setList=(n,a)=>{if(a)my.lists[n]=a;else delete my.lists[n];keep();draw()};
+P.reload=load;P.sharedError=()=>note;load();
 })();
