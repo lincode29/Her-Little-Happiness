@@ -111,9 +111,6 @@ footer{text-align:center;padding:30px 20px 40px;color:var(--soft);border-top:1px
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
 [hidden]{display:none!important}
 body.lock{overflow:hidden}
-#intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;text-align:center;padding:20px;background:radial-gradient(circle at 20% 20%,var(--pink),transparent 45%),radial-gradient(circle at 80% 80%,var(--lav),transparent 45%),var(--bg);transition:opacity .7s,transform .7s}
-#intro.out{opacity:0;transform:scale(1.05);pointer-events:none}
-.iname{font:700 clamp(2.6rem,9vw,5rem) 'Playfair Display',serif;color:var(--acc);margin:10px 0}
 #menu button{background:none;border:0;color:inherit;font:500 .9rem Quicksand,sans-serif;padding:7px 11px;border-radius:99px;cursor:pointer}
 #menu button:hover,#menu button.on{background:var(--pink)}
 .gbar{position:sticky;top:62px;z-index:45;display:flex;align-items:center;gap:14px;padding:8px 20px;background:var(--lav)}

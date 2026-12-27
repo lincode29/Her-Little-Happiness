@@ -11,28 +11,32 @@ async function api(path,opt={}){
  if(!r.ok)throw new Error(d?.error_description||d?.msg||d?.message||'Gagal ('+r.status+')');
  return d;
 }
-const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
 async function load(){
  say('Memuat...');
  try{
   if(!await api('/rest/v1/rpc/is_admin',{method:'POST',body:'{}'}))return out('Akun ini bukan admin.');
   const rows=[];let page;
   do{page=await api(`/rest/v1/yearly_letters?select=*&order=created_at.desc,id&limit=500&offset=${rows.length}`);rows.push(...page)}while(page.length);
-  show(true);$('list').textContent='';rows.forEach(card);
+  show(true);draw(rows);
   say(rows.length?`${rows.length} surat, ${rows.filter(r=>!r.is_read).length} belum dibaca`:'Belum ada surat.');
  }catch(e){say(e.message)}
 }
-function card(r){
- const c=document.createElement('article');c.className=r.is_read?'':'new';
- const d=document.createElement('details');d.append(el('summary','Baca surat lengkap'),el('p',r.content));
- const read=el('button',r.is_read?'Tandai belum dibaca':'Tandai sudah dibaca'),del=el('button','Hapus');
- const q='/rest/v1/yearly_letters?id=eq.'+r.id;
- const act=async(opt)=>{try{const x=await api(q,{...opt,headers:{Prefer:'return=representation'}});if(!x.length)throw new Error('Tidak ada data yang berubah.');await load()}catch(e){say(e.message)}};
- read.onclick=()=>act({method:'PATCH',body:JSON.stringify({is_read:!r.is_read})});
- del.onclick=()=>{if(confirm('Hapus surat ini secara permanen?'))act({method:'DELETE'})};
- c.append(el('strong',r.is_anonymous?'Anonim':r.name),el('div',new Date(r.created_at).toLocaleString('id-ID')),d,read,' ',del);
- $('list').append(c);
+/* Surat dikelompokkan per tanggal diterima; rows datang terbaru dulu. */
+let byId=new Map();
+function draw(rows){
+ const X=window.HLHHist;byId=new Map(rows.map(r=>[String(r.id),r]));
+ $('list').innerHTML=X.html({scope:'admin',unit:'surat',empty:'Belum ada surat.',items:[...rows].reverse().map(r=>({
+  key:r.id,date:r.created_at,at:Date.parse(r.created_at)||null,
+  title:n=>`Surat ke-${n} · ${X.esc(r.is_anonymous?'Anonim':r.name)}${r.is_read?'':' <strong class="baru">(belum dibaca)</strong>'}`,
+  body:`<p class="hx-teks">${X.esc(r.content)}</p><div class="hx-aksi"><button type="button" data-aksi="baca" data-id="${X.esc(r.id)}">${r.is_read?'Tandai belum dibaca':'Tandai sudah dibaca'}</button><button type="button" data-aksi="hapus" data-id="${X.esc(r.id)}">Hapus</button></div>`
+ }))});
 }
+$('list').onclick=async e=>{
+ const b=e.target.closest('[data-aksi]'),r=b&&byId.get(b.dataset.id);if(!r)return;
+ if(b.dataset.aksi==='hapus'&&!confirm('Hapus surat ini secara permanen?'))return;
+ const opt=b.dataset.aksi==='hapus'?{method:'DELETE'}:{method:'PATCH',body:JSON.stringify({is_read:!r.is_read})};
+ try{const x=await api('/rest/v1/yearly_letters?id=eq.'+r.id,{...opt,headers:{Prefer:'return=representation'}});if(!x.length)throw new Error('Tidak ada data yang berubah.');await load()}catch(x){say(x.message)}
+};
 $('login').onsubmit=async e=>{e.preventDefault();say('Masuk...');
  try{if(!C.url||!C.anonKey)throw new Error('config.js belum diisi.');
   const d=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:$('email').value,password:$('pass').value})});

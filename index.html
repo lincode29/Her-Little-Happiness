@@ -4,34 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Her Little Happiness – Your Self-Care & Happy Space</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Nunito+Sans:wght@400;600;800&family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Nunito+Sans:wght@400;600;800&family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="letter-year.css">
+<link rel="stylesheet" href="history.css">
+<link rel="stylesheet" href="welcome.css">
 </head>
 <body class="lock">
-<div id="intro"><div><p class="chip">Welcome ♡</p><div class="iname">Aulia Shafira</div><p>mempersembahkan</p><h1>Her Little Happiness</h1><p class="lead" style="margin:0 auto 22px">Your Self-Care &amp; Happy Space</p><button class="btn" id="enter">Masuk ke Happy Space 🌸</button></div></div>
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="wName">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="w-bloom" viewBox="-20 -20 40 40"><g class="w-petal"><ellipse cy="-10" rx="7" ry="10"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(72)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(144)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(216)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(288)"/></g><circle r="4.5" fill="#f3d9a4"/></symbol></svg>
+<div class="w-stars" aria-hidden="true"><i style="--x:9%;--y:11%;--s:13px;--d:0s"></i><i style="--x:86%;--y:8%;--s:9px;--d:1.2s"></i><i style="--x:93%;--y:31%;--s:14px;--d:2.1s"></i><i style="--x:5%;--y:43%;--s:8px;--d:0.6s"></i><i style="--x:91%;--y:61%;--s:9px;--d:2.8s"></i><i style="--x:7%;--y:69%;--s:12px;--d:1.7s"></i><i style="--x:17%;--y:25%;--s:6px;--d:3.2s"></i><i style="--x:79%;--y:19%;--s:6px;--d:0.9s"></i></div>
+<div class="w-frame">
+<div class="w-arch" aria-hidden="true"></div>
+<svg class="w-crown" viewBox="0 0 40 40" aria-hidden="true"><use href="#w-bloom" width="40" height="40"/></svg>
+<svg class="w-sprig kiri" viewBox="0 0 120 190" aria-hidden="true" focusable="false"><path class="w-stem" pathLength="1" d="M8 186C20 140 14 96 40 66S78 30 74 8"/><path class="w-stem t" pathLength="1" d="M20 132C44 130 62 118 74 100"/><path class="w-stem t" pathLength="1" d="M30 82C22 68 22 54 26 40"/><g class="w-leaf"><path d="M17 158q22-4 30-22q-24 1-30 22"/><path d="M16 112q-14-12-12-30q17 9 12 30"/><path d="M52 55q22 2 36-12q-23-9-36 12"/><path d="M46 125q14 10 34 6q-13-15-34-6"/></g><use href="#w-bloom" x="56" y="-8" width="36" height="36" style="--d:1.5s"/><use href="#w-bloom" x="62" y="82" width="30" height="30" style="--d:1.75s"/><use href="#w-bloom" x="12" y="24" width="27" height="27" style="--d:2s"/></svg>
+<svg class="w-sprig kanan" viewBox="0 0 120 190" aria-hidden="true" focusable="false"><path class="w-stem" pathLength="1" d="M8 186C20 140 14 96 40 66S78 30 74 8"/><path class="w-stem t" pathLength="1" d="M20 132C44 130 62 118 74 100"/><path class="w-stem t" pathLength="1" d="M30 82C22 68 22 54 26 40"/><g class="w-leaf"><path d="M17 158q22-4 30-22q-24 1-30 22"/><path d="M16 112q-14-12-12-30q17 9 12 30"/><path d="M52 55q22 2 36-12q-23-9-36 12"/><path d="M46 125q14 10 34 6q-13-15-34-6"/></g><use href="#w-bloom" x="56" y="-8" width="36" height="36" style="--d:1.5s"/><use href="#w-bloom" x="62" y="82" width="30" height="30" style="--d:1.75s"/><use href="#w-bloom" x="12" y="24" width="27" height="27" style="--d:2s"/></svg>
+<div class="w-isi">
+<p class="w-brand">Her Little Happiness</p>
+<h1 id="wName"><span class="w-hai">Selamat datang,</span> <span class="w-nama">Aulia</span> <span class="w-nama">Shafira</span></h1>
+<p class="w-satu">Ada ruang kecil yang sengaja disiapkan untukmu.</p>
+<p class="w-dua">Mampir saat harimu manis.<br>Apalagi saat ia terasa berat.</p>
+<button type="button" class="w-masuk" id="enter">Masuk ke ruang kecilmu <span aria-hidden="true">♡</span></button>
+<p class="w-dari">Dari Derlin, for Bidadari</p>
+</div>
+</div>
+</div>
 <div id="pbar"></div>
 <header class="nav">
-  <a class="logo" href="#home">🌸 Her Little Happiness</a>
+  <a class="logo" href="#home"><span aria-hidden="true">🌸</span> Her Little Happiness</a>
+  <button type="button" class="ib" id="homeBtn" aria-label="Ke halaman utama" title="Halaman utama"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5h4v5"/></svg></button>
   <nav id="menu"><button data-go="home">Home</button><button data-go="kesehatan">Kesehatan</button><button data-go="mood">Mood</button><button data-go="selfcare">Self-Care</button><button data-go="pesan">Pesan</button><button data-go="games">Games</button><button data-go="edukasi">Edukasi</button><button data-go="music">Music Corner</button><button data-go="study">Academic Learning Center</button><button type="button" id="navClosing">Penutup</button></nav>
   <button class="ib" id="theme" aria-label="Ganti mode terang/gelap">🌙</button>
   <button class="ib" id="burger" aria-label="Buka menu">☰</button>
 </header>
 
 <main>
-<div id="gbar" class="gbar" hidden><button class="btn ghost sm" id="back">← Kembali</button><button class="btn ghost sm" id="homeBtn">🏠 Home</button><b id="gTitle"></b></div>
+<div id="gbar" class="gbar" hidden><button type="button" id="back" aria-label="Kembali ke menu sebelumnya" title="Kembali"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 6-6 6 6 6"/></svg></button><b id="gTitle"></b></div>
 <section id="home" data-g="home" class="hero"><div class="wrap hgrid">
   <div>
     <p class="chip" id="dateLine"></p>
     <p class="mini">Dibuat dengan ♡ oleh <b>Derlin for Bidadari</b></p>
-    <h1>Welcome to Your Little Happy Place ♡</h1>
-    <p class="lead">Ruang kecil untuk merawat diri, memahami perasaanmu, dan menemukan hal-hal yang membuatmu senang.</p>
+    <h1>Halo, Aulia. Ini tempatmu.</h1>
+    <p class="lead">Rawat dirimu, kenali perasaanmu, atau sekadar cari alasan untuk tersenyum. Mulai dari mana saja.</p>
     <p class="greet" id="greet"></p>
     <p class="cheer" id="cheer" aria-live="polite"></p>
     <div class="row"><a class="btn" href="#hub">Mulai rawat dirimu</a><button class="btn ghost" id="heroNew">Pesan penyemangat ✨</button></div>
     <div class="card aff"><small>Daily affirmation</small><p id="dailyAff"></p></div>
   </div>
-  <div class="art" aria-hidden="true"><div class="blob"><span class="big">🌷</span><i>🦋</i><i>🎀</i><i>☁️</i><i>⭐</i><i>💗</i><i>🌸</i></div></div>
+  <div class="art" aria-hidden="true"><div class="h-arch"><svg class="h-bunga" viewBox="-20 -20 40 40"><g fill="currentColor"><ellipse cy="-10" rx="7" ry="10"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(72)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(144)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(216)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(288)"/></g><circle r="4.5" fill="#f3d9a4"/></svg><span class="h-mono">A</span><svg class="h-tangkai" viewBox="0 0 200 100" fill="currentColor"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M14 98C24 78 20 62 36 46M20 80C34 78 44 70 50 60"/><g opacity=".55"><path d="M19 86q-16-6-18-22q17 2 18 22"/><path d="M30 77q12 10 30 3q-15-12-30-3"/></g><g transform="translate(37 44) scale(0.62)"><ellipse cy="-10" rx="7" ry="10"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(72)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(144)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(216)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(288)"/><circle r="4.5" fill="#f3d9a4"/></g><g transform="translate(52 58) scale(0.45)"><ellipse cy="-10" rx="7" ry="10"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(72)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(144)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(216)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(288)"/><circle r="4.5" fill="#f3d9a4"/></g><g transform="translate(200 0) scale(-1 1)"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M14 98C24 78 20 62 36 46M20 80C34 78 44 70 50 60"/><g opacity=".55"><path d="M19 86q-16-6-18-22q17 2 18 22"/><path d="M30 77q12 10 30 3q-15-12-30-3"/></g><g transform="translate(37 44) scale(0.62)"><ellipse cy="-10" rx="7" ry="10"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(72)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(144)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(216)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(288)"/><circle r="4.5" fill="#f3d9a4"/></g><g transform="translate(52 58) scale(0.45)"><ellipse cy="-10" rx="7" ry="10"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(72)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(144)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(216)"/><ellipse cy="-10" rx="7" ry="10" transform="rotate(288)"/><circle r="4.5" fill="#f3d9a4"/></g></g></svg></div></div>
 </div></section>
 
 <section id="letter-year" data-g="home" class="ly"><div class="wrap"><div class="ly-card">
@@ -258,6 +278,7 @@
 <footer><p>Her Little Happiness 🌸 Informasi di sini bersifat edukasi umum dan bukan pengganti saran tenaga kesehatan.</p><button class="btn ghost sm" id="resetAll">Reset semua data</button></footer>
 <button id="top" class="ib" aria-label="Kembali ke atas">↑</button>
 <div id="toast" role="status"></div>
+<script src="history.js"></script>
 <script src="script.js"></script>
 <script src="music-plus.js"></script>
 <script src="config.js"></script>

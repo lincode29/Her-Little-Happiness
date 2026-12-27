@@ -4,19 +4,26 @@ const f=$('lyForm'),t=$('lyText'),msg=$('lyMsg'),btn=$('lySend');
 let id=null,sig=null,busy=false;
 const say=s=>msg.textContent=s;
 const H='hlh_letter_history';
-const read=()=>{try{const x=JSON.parse(localStorage.getItem(H));return Array.isArray(x)?x:[]}catch(e){return[]}};
+/* Bila data rusak, salinan aslinya disimpan dulu supaya tidak tertimpa. */
+const cadangkan=k=>{try{const v=localStorage.getItem(k);if(v&&localStorage.getItem(k+'_cadangan')===null)localStorage.setItem(k+'_cadangan',v)}catch(e){}};
+const read=()=>{try{const x=JSON.parse(localStorage.getItem(H));if(Array.isArray(x))return x;if(x!==null)cadangkan(H);return[]}catch(e){cadangkan(H);return[]}};
 const store=x=>{try{localStorage.setItem(H,JSON.stringify(x));return true}catch(e){return false}};
 const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
 function render(list=read()){
- $('lyHist').hidden=!list.length;$('lyList').textContent='';
- list.forEach(r=>{
-  const d=document.createElement('details'),p=el('p',r.content),del=el('button','Hapus dari riwayat');
-  d.name='lyh';p.className='ly-text';del.type='button';del.className='btn ghost sm';
-  del.onclick=()=>{if(confirm('Hapus salinan ini dari perangkat? Surat yang sudah terkirim tidak ikut terhapus.')){const sisa=read().filter(x=>x.id!==r.id);store(sisa);render(sisa)}};
-  d.append(el('summary',`${new Date(r.date).toLocaleString('id-ID')}`),p,del);
-  $('lyList').append(d);
- });
+ $('lyHist').hidden=false;
+ const X=window.HLHHist;
+ /* tersimpan terbaru dulu; dibalik supaya urut sesuai waktu dibuat */
+ $('lyList').innerHTML=X.html({scope:'surat',unit:'surat',empty:'Belum ada surat tersimpan ♡',items:list.map((r,i)=>({
+  key:r.id||'n'+(list.length-i),date:r.date,at:typeof r.date==='number'?r.date:null,title:n=>'Surat ke-'+n,
+  body:`<p class="ly-text" data-asli>${X.esc(r.content)}</p><div class="hx-aksi"><button type="button" class="btn ghost sm" data-hapus="${i}">Hapus dari riwayat</button></div>`
+ })).reverse()});
 }
+$('lyList').onclick=e=>{
+ const b=e.target.closest('[data-hapus]');if(!b)return;
+ const i=+b.dataset.hapus,list=read(),r=list[i];if(!r)return;
+ if(!confirm('Hapus salinan ini dari perangkat? Surat yang sudah terkirim tidak ikut terhapus.'))return;
+ const sisa=list.filter((x,n)=>r.id?x.id!==r.id:n!==i);store(sisa);render(sisa);
+};
 render();
 const count=()=>{const v=t.value.trim();$('lyCount').textContent=`${v?v.split(/\s+/).length:0} kata, ${t.value.length}/${MAX} karakter`};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify({t:t.value,id,sig}))}catch(e){say('Draf tidak bisa disimpan di browser ini.')}};
@@ -42,7 +49,7 @@ f.onsubmit=async e=>{
   const r=await fetch(C.url+'/rest/v1/yearly_letters',{method:'POST',signal:ctl.signal,headers:{apikey:C.anonKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({id,...body})});
   // 409 = surat dengan id yang sama sudah tersimpan pada percobaan sebelumnya
   if(!r.ok&&r.status!==409)throw new Error(r.status);
-  const list=[{id,content,date:Date.now()},...read().filter(x=>x.id!==id)];
+  const kini=Date.now(),list=[{id,content,date:kini},...read().filter(x=>x.id!==id)];window.HLHHist.tampilkan('surat',kini,id);
   const saved=store(list);
   f.reset();id=sig=null;try{localStorage.removeItem(K)}catch(e){}
   count();say('');f.hidden=true;$('lyOpen').hidden=false;$('lyDone').hidden=false;render(saved?list:read());

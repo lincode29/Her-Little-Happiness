@@ -13,7 +13,7 @@ const longDate=s=>pd(s).toLocaleDateString('id-ID',{day:'numeric',month:'long',y
 const K='hlh_v1';
 const fresh=()=>({theme:null,moods:[],ch:{},cl:{},kit:{},per:[],jr:[],garden:[],acts:{}});
 let S=fresh();
-try{Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+try{Object.assign(S,JSON.parse(localStorage.getItem(K))||{})}catch(e){/* data rusak: simpan salinan aslinya sebelum ada penyimpanan baru */try{if(localStorage.getItem(K+'_cadangan')===null)localStorage.setItem(K+'_cadangan',localStorage.getItem(K))}catch(x){}}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const mark=()=>{S.acts[today()]=1};
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),2300)}
@@ -523,8 +523,10 @@ function isiForm(p){
 }
 $('#pCancel').onclick=()=>isiForm(null);
 function perList(){
-  const l=[...S.per].sort((a,b)=>b.s.localeCompare(a.s));
-  $('#perList').innerHTML=l.length?l.map(p=>`<div class="ent"><div><b>${longDate(p.s)}${p.e?' – '+longDate(p.e):''}</b><br>${M[p.m][0]} ${M[p.m][1]} · Kenyamanan ${p.c}/5${p.sy&&p.sy.length?'<br>Gejala yang dirasakan:<ul>'+p.sy.map(v=>`<li>${esc(v)}</li>`).join('')+'</ul>':''}${p.n?'<br><i>'+esc(p.n)+'</i>':''}</div><span><button data-e="${p.s}" aria-label="Ubah catatan">✏️</button> <button data-s="${p.s}" aria-label="Hapus">🗑️</button></span></div>`).join(''):'<p class="mini">Belum ada catatan haid.</p>';
+  const X=window.HLHHist,l=[...S.per].sort((a,b)=>a.s.localeCompare(b.s));
+  $('#perList').innerHTML=X.html({scope:'haid',empty:'Belum ada catatan haid ♡',items:l.map(p=>{const m=M[p.m]||['📝','Catatan'];return{key:p.s,date:p.s,
+    title:`${m[0]} Haid ${p.e?'sampai '+longDate(p.e):'(belum selesai)'}`,
+    body:`<p><b>${longDate(p.s)}${p.e?' – '+longDate(p.e):''}</b></p><p>Mood: ${m[0]} ${m[1]} · Kenyamanan ${p.c}/5</p>${p.sy&&p.sy.length?'Gejala yang dirasakan:<ul>'+p.sy.map(v=>`<li data-asli>${esc(v)}</li>`).join('')+'</ul>':''}${p.n?'<p class="hx-teks"><i data-asli>'+esc(p.n)+'</i></p>':''}<div class="hx-aksi"><button type="button" class="btn ghost sm" data-e="${p.s}">✏️ Ubah</button><button type="button" class="btn ghost sm" data-s="${p.s}">🗑️ Hapus</button></div>`}})});
 }
 $('#pSave').onclick=()=>{
   const s=$('#pS').value,e=$('#pE').value;
@@ -534,7 +536,7 @@ $('#pSave').onclick=()=>{
   if(ubahPer&&s!==ubahPer&&S.per.some(p=>p.s===s)){toast('Tanggal itu sudah punya catatan lain');return}
   S.per=S.per.filter(p=>p.s!==s&&p.s!==ubahPer);
   S.per.push({s,e,sy:dipilih(),c:+$('#com').value,m:+$('#pM').value,n:$('#pN').value.trim()});
-  mark();save();perList();cal();progress();toast('Catatan haid tersimpan 🌙');
+  window.HLHHist.tampilkan('haid',s,s);mark();save();perList();cal();progress();toast('Catatan haid tersimpan 🌙');
   isiForm(null);$('#pS').value=s;
 };
 $('#perList').onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.e){isiForm(S.per.find(p=>p.s===b.dataset.e));$('#pS').scrollIntoView({block:'center'})}else if(b){if(b.dataset.s===ubahPer)isiForm(null);S.per=S.per.filter(p=>p.s!==b.dataset.s);save();perList();cal();toast('Catatan dihapus')}};
@@ -583,8 +585,7 @@ const quote=()=>{$('#quoteRes').textContent='“'+pick(QUO)+'”'};quote();$('#q
 function progress(){
   const chN=Object.values(S.ch).reduce((a,x)=>a+x.length,0),days=Object.keys(S.acts).length;
   $('#stats').innerHTML=[['🌸',days,'hari merawat diri'],['🏆',chN,'tantangan kecil selesai'],['💌',S.jr.length+(S.dr||[]).length+(S.jn||[]).length,'catatan jurnal & diary']].map(s=>`<div class="card stat"><span>${s[0]}</span><b>${s[1]}</b>${s[2]}</div>`).join('');
-  const mh=S.moods.slice(-14).reverse();
-  $('#moodHist').innerHTML=mh.length?'<div class="hist">'+mh.map(m=>`<span>${M[m.m][0]} ${M[m.m][1]} · ${pd(m.d).toLocaleDateString('id-ID',{day:'numeric',month:'short'})}</span>`).join('')+'</div>':'<p class="mini">Belum ada mood tercatat. Semua mood diterima di sini 🌷</p>';
+  $('#moodHist').innerHTML=window.HLHHist.html({scope:'mood',unit:'mood',empty:'Belum ada mood tercatat. Semua mood diterima di sini 🌷',items:S.moods.map((x,i)=>{const m=M[x.m]||['📝','Catatan'];return{key:i,date:x.d,body:`<div>${m[0]} ${m[1]}</div>`}})});
   const now=new Date(),y=now.getFullYear(),m=now.getMonth(),f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
   $('#scT').textContent=now.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
   let h=['Mg','Sn','Sl','Rb','Km','Jm','Sb'].map(d=>`<b>${d}</b>`).join('');
@@ -606,7 +607,8 @@ S.water=S.water||{};S.dr=S.dr||[];S.hc=S.hc||0;
 const GN={kesehatan:'🩺 Kesehatan',mood:'💗 Mood & Emosi',selfcare:'🌷 Self-Care & Diary',games:'🎮 Games & Relax',edukasi:'📚 Edukasi & Progress'};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go,b.dataset.sub)});
 $('#back').onclick=()=>go('home');
-$('#enter').onclick=()=>{const i=$('#intro');i.classList.add('out');document.body.classList.remove('lock');setTimeout(()=>i.remove(),700)};
+const latar=()=>document.querySelectorAll('header.nav,main,footer,#top');latar().forEach(x=>x.inert=true);
+$('#enter').onclick=()=>{const i=$('#intro');i.classList.add('out');document.body.classList.remove('lock');latar().forEach(x=>x.inert=false);setTimeout(()=>i.remove(),700)};
 
 /* Saran kesehatan lengkap + water tracker */
 const HP=[
@@ -638,8 +640,11 @@ const wc=()=>{$('#dWc').textContent='('+$('#dX').value.trim().split(/\s+/).filte
 $('#dX').oninput=wc;
 function dList(){
   const q=$('#dQ').value.toLowerCase();
-  const l=[...S.dr].sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id).filter(x=>(x.t+' '+x.x).toLowerCase().includes(q));
-  $('#dList').innerHTML=l.length?l.map(x=>`<details><summary>${M[x.m][0]} ${esc(x.t||'Tanpa judul')} · ${longDate(x.d)}</summary><div><p style="white-space:pre-wrap">${esc(x.x)}</p><div class="row"><button class="btn ghost sm" data-e="${x.id}">✏️ Edit</button><button class="btn ghost sm" data-x="${x.id}">🗑️ Hapus</button></div></div></details>`).join(''):'<p class="mini">Belum ada diary. Halaman kosong ini menunggu ceritamu ♡</p>';
+  const X=window.HLHHist,l=[...S.dr].sort((a,b)=>a.id-b.id).filter(x=>(x.t+' '+x.x).toLowerCase().includes(q));
+  $('#dList').innerHTML=X.html({scope:'diary',unit:'diary',bukaSemua:!!q,empty:q?'Tidak ada diary yang cocok dengan pencarianmu.':'Belum ada diary. Halaman kosong ini menunggu ceritamu ♡',items:l.map(x=>{
+    const m=M[x.m]||['📝','Catatan'],sehari=X.hari(x.id)===X.hari(x.d);
+    return{key:x.id,date:x.d,at:sehari?x.id:null,title:`${m[0]} <span data-asli>${esc(x.t||'Tanpa judul')}</span>`,
+    body:`<p class="mini">${m[0]} ${m[1]}${!sehari&&X.hari(x.id)>'2000'?' · ditulis '+X.tglJam(x.id):''}</p><p class="hx-teks" data-asli>${esc(x.x)}</p><div class="hx-aksi"><button type="button" class="btn ghost sm" data-e="${x.id}">✏️ Edit</button><button type="button" class="btn ghost sm" data-x="${x.id}">🗑️ Hapus</button></div>`}})});
 }
 function dNew(){editId=null;$('#dT').value='';$('#dX').value='';$('#dD').value=today();wc();$('#dSave').textContent='Simpan diary'}
 $('#dNew').onclick=dNew;
@@ -647,7 +652,7 @@ $('#dIdea').onclick=()=>{$('#dIdeaTx').textContent='💡 '+pick(DI)};
 $('#dSave').onclick=()=>{
   const x=$('#dX').value.trim();if(!x){toast('Tulis dulu ceritamu 🌷');return}
   const e={id:editId||Date.now(),d:$('#dD').value||today(),t:$('#dT').value.trim(),m:+$('#dM').value,x};
-  S.dr=S.dr.filter(i=>i.id!==e.id);S.dr.push(e);mark();save();dNew();dList();progress();toast('Diary tersimpan 📔');
+  S.dr=S.dr.filter(i=>i.id!==e.id);S.dr.push(e);window.HLHHist.tampilkan('diary',e.d,e.id);mark();save();dNew();dList();progress();toast('Diary tersimpan 📔');
 };
 $('#dList').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -812,6 +817,14 @@ scr();
 const JM=[['🤩','Sangat bahagia'],['😊','Bahagia'],['😌','Tenang'],['🙏','Bersyukur'],['😐','Biasa saja'],['🥲','Sedikit sedih'],['😣','Bad mood'],['😤','Kesal'],['😰','Cemas'],['😴','Lelah'],['😕','Bingung'],['🫂','Kesepian'],['🌀','Overthinking'],['🌙','Ingin sendiri'],['🥳','Bersemangat'],['😞','Kecewa']];
 const JQ2=['Apa yang paling aku rasakan hari ini?','Apa yang membuatku tersenyum hari ini?','Apakah ada sesuatu yang membuatku sedih?','Apa hal yang paling mengganggu pikiranku?','Apa hal kecil yang patut aku syukuri?','Apa yang ingin aku ceritakan hari ini?','Apakah aku sudah memberikan waktu untuk diriku sendiri?','Apa yang paling aku butuhkan sekarang?','Apa yang ingin aku lepaskan?','Apa pencapaian kecilku hari ini?','Siapa yang membuat hariku lebih baik?','Apa yang ingin aku perbaiki besok?','Apa yang ingin aku katakan kepada diriku sendiri?','Hal apa yang membuatku merasa dihargai?','Apa yang ingin aku lakukan untuk membahagiakan diriku?','Apa yang membuatku merasa aman dan nyaman?','Apa yang sedang aku khawatirkan?','Apa yang ingin aku rayakan dari diriku?','Apa satu hal yang ingin aku maafkan dari diriku?','Jika hari ini bisa diulang, apa yang ingin aku lakukan berbeda?','Siapa teman yang ingin aku ucapkan terima kasih?','Kenangan menyenangkan apa yang teringat hari ini?','Apa yang membuatku merasa dekat dengan keluargaku?','Apa mimpi kecil yang ingin aku wujudkan bulan ini?','Apa yang ingin aku pelajari dalam waktu dekat?','Lagu apa yang cocok dengan perasaanku hari ini?','Apa yang membuatku tertawa baru-baru ini?','Apa kebiasaan baik yang ingin aku mulai?','Apa kebiasaan yang ingin aku kurangi?','Siapa yang ingin aku hubungi, dan kenapa?','Hal apa yang paling aku sukai dari rumahku?','Apa yang membuatku bangga pada diriku minggu ini?','Apa yang tubuhku butuhkan hari ini?','Apa batasan yang ingin aku jaga?','Apa yang membuatku merasa tenang?','Kalau aku punya satu hari bebas, apa yang akan aku lakukan?','Apa harapan terbesarku saat ini?','Apa pelajaran dari hari yang sulit kemarin?','Pujian apa yang pantas aku berikan pada diriku?','Apa hal sederhana yang selalu membuatku senang?','Bagaimana hubunganku dengan sahabat-sahabatku saat ini?','Pengalaman seru apa yang ingin aku coba?','Apa yang ingin aku ingat dari hari ini?','Apa yang membuatku merasa kuat?','Apa yang sedang aku tunggu dengan senang hati?','Apa yang ingin aku sampaikan pada diriku di masa depan?','Siapa yang menjadi inspirasiku, dan kenapa?','Apa yang membuatku merasa terhubung dengan orang lain?','Apa yang ingin aku maafkan dari orang lain agar hatiku ringan?','Bagaimana caraku beristirahat hari ini?','Satu hal baik yang terjadi hari ini apa?'];
 let jt='w',jm=-1,jq='',jx='',je=null,jd=today(),jc=new Date();jc.setDate(1);
+function riwayatJurnal(){
+  const X=window.HLHHist;
+  return X.html({scope:'jurnal',unit:'jurnal',empty:'Belum ada jurnal. Halaman ini siap kapan pun kamu ingin menulis.',items:[...S.jn].sort((a,b)=>a.id-b.id).map(x=>{
+    /* 'Jurnal lama' = hasil pindahan; id-nya bukan waktu asli, jadi jam tidak ditampilkan */
+    const m=JM[x.m]||['📝','Catatan'],asli=x.q!=='Jurnal lama'&&X.hari(x.id)>'2000',sehari=asli&&X.hari(x.id)===X.hari(x.d);
+    return{key:x.id,date:x.d,at:sehari?x.id:null,title:`${m[0]} ${m[1]}`,
+    body:`${x.q?`<p class="mini" data-asli>${esc(x.q)}</p>`:''}<p class="hx-teks" data-asli>${esc(x.x)}</p>${asli&&!sehari?`<p class="mini">Ditulis ${X.tglJam(x.id)}</p>`:''}<div class="hx-aksi"><button type="button" class="btn ghost sm" data-ed="${x.id}">✏️ Edit</button><button type="button" class="btn ghost sm" data-del="${x.id}">🗑️ Hapus</button></div>`}})});
+}
 function jr(){
   const el=$('#jn');let b='';
   const tabs=`<div class="tabs">${[['w','✍️ Tulis'],['h','📅 Riwayat & Kalender'],['s','📊 Ringkasan Mood']].map(t=>`<button data-j="${t[0]}" class="${jt===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>`;
@@ -820,7 +833,7 @@ function jr(){
     const y=jc.getFullYear(),mo=jc.getMonth(),f=new Date(y,mo,1).getDay(),n=new Date(y,mo+1,0).getDate(),map={};S.jn.forEach(x=>map[x.d]=JM[x.m][0]);
     let c=['Mg','Sn','Sl','Rb','Km','Jm','Sb'].map(d=>`<b>${d}</b>`).join('')+'<span></span>'.repeat(f);
     for(let d=1;d<=n;d++){const k=fmt(new Date(y,mo,d));c+=`<div class="day${k===today()?' tod':''}">${map[k]||d}</div>`}
-    b=`<div class="calh"><button class="ib" data-j="pm" aria-label="Bulan sebelumnya">‹</button><b>${jc.toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</b><button class="ib" data-j="nm" aria-label="Bulan berikutnya">›</button></div><div class="cal">${c}</div><h4>Riwayat jurnal</h4>`+(S.jn.length?[...S.jn].sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id).map(x=>`<details><summary>${JM[x.m][0]} ${longDate(x.d)} · ${JM[x.m][1]}</summary><div>${x.q?`<p class="mini">${esc(x.q)}</p>`:''}<p style="white-space:pre-wrap">${esc(x.x)}</p><div class="row"><button class="btn ghost sm" data-ed="${x.id}">✏️ Edit</button><button class="btn ghost sm" data-del="${x.id}">🗑️ Hapus</button></div></div></details>`).join(''):'<p class="mini">Belum ada jurnal. Halaman ini siap kapan pun kamu ingin menulis.</p>');
+    b=`<div class="calh"><button class="ib" data-j="pm" aria-label="Bulan sebelumnya">‹</button><b>${jc.toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</b><button class="ib" data-j="nm" aria-label="Bulan berikutnya">›</button></div><div class="cal">${c}</div><h4>Riwayat jurnal</h4>`+riwayatJurnal();
   }else{
     const cnt=Array(16).fill(0);S.jn.forEach(x=>cnt[x.m]++);const mx=Math.max(1,...cnt);
     b=`<p>Total jurnal: <b>${S.jn.length}</b></p>${JM.map((m,i)=>`<div class="mrow"><span>${m[0]} ${m[1]}</span><div class="bar"><i style="width:${cnt[i]/mx*100}%"></i></div><b>${cnt[i]}</b></div>`).join('')}<h4>Perubahan mood (7 jurnal terakhir)</h4><p style="font-size:1.6rem">${[...S.jn].sort((a,b)=>a.d.localeCompare(b.d)||a.id-b.id).slice(-7).map(x=>JM[x.m][0]).join(' → ')||'—'}</p><p class="mini">Ini hanya gambaran perasaanmu dari waktu ke waktu. Tidak ada mood yang salah.</p>`;
@@ -834,7 +847,7 @@ $('#jn').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.d
   else if(d.del){S.jn=S.jn.filter(i=>String(i.id)!==d.del);save();toast('Jurnal dihapus')}
   else if(d.j==='q')jq=pick(JQ2);
   else if(d.j==='save'){if(jm<0){toast('Pilih mood dulu ya 🌷');return}if(!jx.trim()){toast('Tulis ceritamu dulu 🌷');return}
-    const n={id:je||Date.now(),d:jd||today(),m:jm,q:jq,x:jx.trim()};S.jn=S.jn.filter(i=>i.id!==n.id);S.jn.push(n);mark();save();je=null;jm=-1;jx='';jq='';jd=today();toast('Jurnal tersimpan 📓');jt='h';progress()}
+    const n={id:je||Date.now(),d:jd||today(),m:jm,q:jq,x:jx.trim()};S.jn=S.jn.filter(i=>i.id!==n.id);S.jn.push(n);window.HLHHist.tampilkan('jurnal',n.d,n.id);mark();save();je=null;jm=-1;jx='';jq='';jd=today();toast('Jurnal tersimpan 📓');jt='h';progress()}
   else if(d.j==='cancel'){je=null;jm=-1;jx='';jq='';jd=today()}
   else if(d.j==='pm')jc.setMonth(jc.getMonth()-1);
   else if(d.j==='nm')jc.setMonth(jc.getMonth()+1);
@@ -1015,7 +1028,7 @@ function pgr(){
   const el=$('#pg');let h='<p class="note">Saran di sini bersifat umum dan bukan diagnosis. Hasilnya berbeda pada setiap orang, dan tidak semua keluhan bisa hilang sepenuhnya. Jika ragu atau keluhan berat, periksa ke tenaga kesehatan.</p>';
   const btn='<div class="row cen"><button class="btn ghost" data-a="again">Ulangi pertanyaan</button><button class="btn ghost" data-a="all">← Gejala lain</button><button class="btn ghost" data-a="back">Kembali ke Perawatan Haid</button></div>';
   if(pg.s===null){
-    h+=`<p class="sub">Pilih gejala yang ingin kamu cek:</p><div class="chips">${PG.map((x,i)=>`<button data-s="${i}">${x.split('|')[0]}</button>`).join('')}</div><h4>Keluhan lain (belum tentu karena haid)</h4><div class="chips">${['Sakit kepala','Mata bengkak','Perut terasa panas'].map(n=>`<button data-hc="${H.findIndex(x=>x.k===n)}">${n}</button>`).join('')}</div><h4>Hasil tersimpan</h4>${S.pr.length?S.pr.map((r,i)=>`<div class="ent"><div><b>${esc(r.s)}</b>: ${esc(r.l)}<br><small>${longDate(r.d)}</small></div><button data-a="rm" data-i="${i}" aria-label="Hapus">🗑️</button></div>`).join(''):'<p class="mini">Belum ada hasil tersimpan.</p>'}`;
+    h+=`<p class="sub">Pilih gejala yang ingin kamu cek:</p><div class="chips">${PG.map((x,i)=>`<button data-s="${i}">${x.split('|')[0]}</button>`).join('')}</div><h4>Keluhan lain (belum tentu karena haid)</h4><div class="chips">${['Sakit kepala','Mata bengkak','Perut terasa panas'].map(n=>`<button data-hc="${H.findIndex(x=>x.k===n)}">${n}</button>`).join('')}</div><h4>Hasil tersimpan</h4>${window.HLHHist.html({scope:'cekhaid',unit:'hasil',empty:'Belum ada hasil tersimpan ♡',items:S.pr.map((r,i)=>({key:i,date:r.d,body:`<div><b>${esc(r.s)}</b>: ${esc(r.l)}</div><button type="button" data-a="rm" data-i="${i}" aria-label="Hapus hasil ${esc(r.s)}">🗑️</button>`})).reverse()})}`;
   }else{
     const x=PG[pg.s].split('|');
     if(pg.l===null)h+=`<h3>Apakah kamu mengalami ${x[0].toLowerCase()} saat menstruasi?</h3>${LV.map((o,i)=>`<button class="btn ghost sm" style="display:block;width:100%;margin:6px 0" data-l="${i}">${o}</button>`).join('')}<button class="btn ghost sm" data-a="all">← Pilih gejala lain</button>`;
@@ -1225,7 +1238,7 @@ function myr(){const el=$('#my');
   const tabs=`<div class="tabs">${MYL.map(m=>`<button data-t="${m[0]}" class="${myt===m[0]?'on':''}">${m[1]}</button>`).join('')}</div>`,m=MYL.find(x=>x[0]===myt);
   if(myt==='bt'){const b=S.my.bt||{t:'22:00',on:0};el.innerHTML=tabs+`<p class="note">Pengingat muncul saat halaman ini sedang terbuka. Tidur cukup membantu suasana hati dan tubuhmu.</p><label>Jam bersiap tidur<input type="time" id="btT" value="${b.t}"></label><label class="chk"><input type="checkbox" id="btO" ${b.on?'checked':''}><span>Aktifkan pengingat</span></label><p class="mini">${b.on?'Pengingat aktif pukul '+b.t+' 🌙':'Pengingat belum aktif.'}</p>`;return}
   const l=S.my[myt]=S.my[myt]||[];
-  el.innerHTML=tabs+`<div class="row"><input type="text" id="myI" maxlength="120" placeholder="${m[2]}" style="flex:1;min-width:200px"><button class="btn" data-a="add">Tambah</button></div><p class="mini">${l.length} catatan tersimpan di perangkat ini.</p>${l.length?l.map((x,i)=>`<div class="ent"><div>${m[3]?`<label class="chk"><input type="checkbox" data-i="${i}" ${x.k?'checked':''}><span>${esc(x.t)}</span></label>`:esc(x.t)}<br><small class="mini">${longDate(x.d)}</small></div><button data-a="del" data-i="${i}" aria-label="Hapus">🗑️</button></div>`).join(''):'<p class="mini">Belum ada isi. Mulai dari satu hal kecil ♡</p>'}`}
+  el.innerHTML=tabs+`<div class="row"><input type="text" id="myI" maxlength="120" placeholder="${m[2]}" style="flex:1;min-width:200px"><button class="btn" data-a="add">Tambah</button></div><p class="mini">${l.length} catatan tersimpan di perangkat ini.</p>${['gr','mm','ac'].includes(myt)?window.HLHHist.html({scope:'my-'+myt,empty:'Belum ada kenangan di sini. Mulai dari satu hal kecil ♡',items:l.map((x,i)=>({key:x.d+x.t,date:x.d,body:`<div data-asli>${esc(x.t)}</div><button type="button" data-a="del" data-i="${i}" aria-label="Hapus catatan">🗑️</button>`})).reverse()}):l.length?l.map((x,i)=>`<div class="ent"><div>${m[3]?`<label class="chk"><input type="checkbox" data-i="${i}" ${x.k?'checked':''}><span>${esc(x.t)}</span></label>`:esc(x.t)}<br><small class="mini">${longDate(x.d)}</small></div><button data-a="del" data-i="${i}" aria-label="Hapus">🗑️</button></div>`).join(''):'<p class="mini">Belum ada isi. Mulai dari satu hal kecil ♡</p>'}`}
 $('#my').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.t)myt=d.t;
   else if(d.a==='add'){const v=$('#myI').value.trim();if(!v){toast('Tulis dulu ya 🌷');return}S.my[myt].unshift({t:v,d:today(),k:0});mark();save();toast('Tersimpan 💗')}
@@ -2582,7 +2595,7 @@ const myr1=myr;myr=()=>{myr1();const i=MYL.findIndex(m=>m[0]===myt),x=I[i];if(x)
 /* ===== Seragamkan bahasa Indonesia ===== */
 (()=>{const T={'Health Corner':'Pojok Kesehatan','Tips kesehatan perempuan':'Tips kesehatan perempuan','Period Care':'Perawatan Haid','Period Tracker':'Pencatat Siklus Haid','Mood Booster':'Penyemangat Hati','Make your day better!':'Bikin harimu lebih ringan','Mood Check-In':'Cek Suasana Hati','Mood Solutions':'Solusi Suasana Hati','Bye Bye Bad Mood':'Dadah Bad Mood','Self-Care Girl Quiz':'Kuis Tipe Self-Care','What Kind of Self-Care Girl Are You?':'Kamu Perempuan dengan Gaya Self-Care Apa?','Self-Care Ideas':'Ide Merawat Diri','Self-Care Corner':'Pojok Merawat Diri','Love yourself more':'Sayangi dirimu','My Diary':'Diariku','My Little Space':'Ruang Kecilku','Random Happiness Generator':'Pesan Bahagia Acak','Happiness Generator':'Pesan Bahagia','Make Me Happy!':'Bikin Aku Senang!','Daily Affirmation':'Afirmasi Harian','Happiness Jar':'Toples Bahagia','Little Happiness Challenge':'Tantangan Bahagia Kecil','Compliments & Surprise':'Pujian & Kejutan','Cute Compliments & Surprise':'Pujian Manis & Kejutan','Quotes Corner':'Pojok Kutipan','Kindness Cards':'Kartu Kebaikan','Emoji Guessing':'Tebak Emoji','Emoji Guessing Game':'Permainan Tebak Emoji','Math Games':'Permainan Matematika','Fun Math Challenge':'Tantangan seru berhitung','English Games':'Permainan Bahasa Inggris',"Let's Play English!":'Ayo main bahasa Inggris!','Virtual Garden':'Taman Virtual','Mood Boost Games':'Permainan Penambah Semangat','Stress Relief':'Pereda Stres','Stress Relief Games':'Permainan Pereda Stres','Fun Corner Classic':'Pojok Seru Klasik','Little Fun Corner':'Pojok Seru','Girl Talk':'Obrolan Perempuan','My Happy Progress':'Perkembanganku','Smile at yourself 😊':'Senyum pada dirimu 😊','Drink enough water 💧':'Minum air yang cukup 💧','Take a little walk 🚶‍♀️':'Jalan santai sebentar 🚶‍♀️','Listen to your favorite song 🎵':'Dengarkan lagu favoritmu 🎵','Say something nice to yourself 💗':'Ucapkan hal baik pada dirimu 💗','Take a break ☁️':'Ambil jeda ☁️','Write down one good thing today 📝':'Tulis satu hal baik hari ini 📝'};
 Object.values(MN).forEach(a=>a.forEach(m=>{m[2]=T[m[2]]||m[2]}));
-const walk=document.createTreeWalker(document.body,4);let t;while((t=walk.nextNode())){const s=t.nodeValue.trim();if(T[s])t.nodeValue=t.nodeValue.replace(s,T[s])}})();
+const walk=document.createTreeWalker(document.body,4);let t;while((t=walk.nextNode())){const s=t.nodeValue.trim();if(T[s]&&!t.parentElement?.closest('[data-asli]'))t.nodeValue=t.nodeValue.replace(s,T[s])}})();
 go('home');
 
 /* ===== Cek Gejala Haid: Pusing ===== */
@@ -2590,7 +2603,7 @@ PG.push('Pusing|Bisa terkait nyeri haid, kurang minum, terlambat makan, kurang t
 
 /* ===== Terjemahan sisa teks Inggris (hanya teks tampilan) ===== */
 (()=>{const T={'My Period Diary':'Catatan Haidku','Pick a Little Happiness':'Ambil Sedikit Bahagia','😊 Happy':'😊 Senang','Daily Self-Care Checklist':'Checklist Merawat Diri','My Little Journal':'Jurnal Kecilku','What made me smile today?':'Apa yang membuatku tersenyum hari ini?','What is one thing I love about myself?':'Satu hal apa yang aku sukai dari diriku?','💖 My Favorite Things':'💖 Hal Favoritku','🎯 My Personal Goals':'🎯 Tujuan Pribadiku','📸 Happy Memories':'📸 Kenangan Bahagia','🏆 Little Achievements':'🏆 Pencapaian Kecil','Self-Love':'Cinta Diri','Happy Thoughts':'Pikiran Bahagia','Little Reminders':'Pengingat Kecil',"You're Doing Great":'Kamu Hebat','Stronger Than You Think':'Lebih Kuat dari Dugaanmu','Little Love Notes':'Catatan Sayang','Period Care Reminder':'Pengingat Saat Haid','You Are Enough':'Kamu Sudah Cukup','Little Happiness':'Bahagia Kecil','Daily Encouragement':'Semangat Harian','Daily Math Challenge':'Tantangan Matematika Harian','How to Play':'Cara Bermain','🎨 Color Your Mood':'🎨 Warnai Suasana Hatimu','🎈 Release Your Worry':'🎈 Lepaskan Kekhawatiranmu','Mini Memory Game':'Permainan Ingatan Mini','Song Mood & Daily Quote':'Lagu & Kutipan Harian','Self-Love & Self-Worth':'Cinta & Harga Diri','Self-Care Habits':'Kebiasaan Merawat Diri','Beauty & Personal Care':'Kecantikan & Perawatan Diri','Understanding Your Feelings':'Memahami Perasaanmu','Little Life Advice':'Nasihat Kecil','Everyday Girl Problems':'Masalah Sehari-hari','Healthy Lifestyle':'Gaya Hidup Sehat','Rest & Relaxation':'Istirahat & Relaksasi','Things Every Girl Should Know':'Hal yang Perlu Diketahui','Emotional Wellbeing':'Kesehatan Emosi','Confidence & Boundaries':'Percaya Diri & Batasan','Friendship & Relationships':'Pertemanan & Hubungan','Personal Growth':'Pertumbuhan Diri','Period & Menstrual Health':'Kesehatan Menstruasi','PMS & Mood Changes':'PMS & Perubahan Suasana Hati'};
-const fix=r=>{const w=document.createTreeWalker(r,4);let t;while((t=w.nextNode())){const s=t.nodeValue.trim();if(T[s])t.nodeValue=t.nodeValue.replace(s,T[s])}};
+const fix=r=>{const w=document.createTreeWalker(r,4);let t;while((t=w.nextNode())){const s=t.nodeValue.trim();if(T[s]&&!t.parentElement?.closest('[data-asli]'))t.nodeValue=t.nodeValue.replace(s,T[s])}};
 fix(document.body);new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.nodeType===1)fix(n);else if(n.nodeType===3&&T[n.nodeValue.trim()])n.nodeValue=T[n.nodeValue.trim()]}))).observe(document.body,{childList:true,subtree:true})})();
 
 /* ===== MUSIC CORNER ===== */
@@ -2968,7 +2981,7 @@ if(t.hasAttribute('data-up'))p.pop();else if(t.hasAttribute('data-done')){const 
 r();
 /* ===== DASHBOARD, TIMER, TARGET, TIPS ===== */
 let X={last:null,log:[],day:'',goals:[]};
-try{X=Object.assign(X,JSON.parse(localStorage.getItem('hlh_study2')))}catch(e){}
+try{X=Object.assign(X,JSON.parse(localStorage.getItem('hlh_study2')))}catch(e){try{if(localStorage.getItem('hlh_study2_cadangan')===null)localStorage.setItem('hlh_study2_cadangan',localStorage.getItem('hlh_study2'))}catch(x){}}
 const keep=()=>{try{localStorage.setItem('hlh_study2',JSON.stringify(X))}catch(e){toast('Progres tidak bisa disimpan di browser ini')}};
 const today=()=>new Date().toLocaleDateString('sv');
 const subj=g=>Object.keys(D).find(s=>D[s][g]);
@@ -2980,8 +2993,8 @@ const next=l&&D[l[0]][l[1]].split(';').find(x=>x!==l[2]&&!done.includes(l[1]+'|'
 const bars=Object.keys(D).map(s=>{const all=Object.entries(D[s]).flatMap(([g,v])=>v.split(';').map(x=>g+'|'+x)),n=all.filter(k=>done.includes(k)).length;return `<p>${s}: ${n}/${all.length} materi selesai</p><progress max="${all.length}" value="${n}"></progress>`}).join('');
 $('#p-dash').innerHTML=`<div class="card"><h3>Selamat ${j<11?'pagi':j<15?'siang':j<18?'sore':'malam'}, selamat belajar ♡</h3><p>${d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p><p><em>${q[d.getDate()%q.length]}</em></p><div class="mrow">${Object.keys(D).map(s=>`<button class="btn sm" data-s="${s}">${s}</button>`).join('')}</div></div>
 <div class="card"><h3>Lanjutkan belajar</h3>${l?`<p>Jenjang: ${esc(l[1])}<br>Terakhir dibuka: ${esc(l[2])}</p><button class="btn sm" data-o="${esc(l[2])}">Buka lagi</button> ${next?`<p>Rekomendasi berikutnya:</p><button class="btn ghost sm" data-o="${esc(next)}">${esc(next)}</button>`:''}`:'<p>Pilih mata pelajaran untuk memulai.</p>'}</div>
-<div class="card"><h3>Progres</h3>${bars}<p>Target hari ini: ${X.day===today()?X.goals.length:0}/5</p><p>Kuis dikerjakan: ${(X.quiz||[]).length}</p>${(X.quiz||[]).map(x=>`<p>${x.d} · ${subj(x.k||'SD Kelas 4')} · ${x.k||'SD Kelas 4'} · nilai ${x.n}</p>`).join('')}</div>
-<div class="card"><h3>Riwayat belajar</h3>${X.log.map(x=>`<p>${esc(x.d)} · ${esc(x.g)} · ${esc(x.t)}</p>`).join('')||'<p>Belum ada riwayat.</p>'}<small>Progres hanya tersimpan di browser dan perangkat ini.</small></div>`}
+<div class="card"><h3>Progres</h3>${bars}<p>Target hari ini: ${X.day===today()?X.goals.length:0}/5</p><p>Kuis dikerjakan: ${(X.quiz||[]).length}</p>${(X.quiz||[]).length?window.HLHHist.html({scope:'kuis',unit:'kuis',items:X.quiz.map((x,i)=>({key:i,date:x.d,body:`<div>${subj(x.k||'SD Kelas 4')} · ${x.k||'SD Kelas 4'} · nilai ${x.n}</div>`})).reverse()}):''}</div>
+<div class="card"><h3>Riwayat belajar</h3>${window.HLHHist.html({scope:'belajar',unit:'materi',empty:'Belum ada riwayat belajar ♡',items:X.log.map(x=>({key:x.g+x.t,date:x.d,body:`<div>${esc(x.g)} · ${esc(x.t)}</div>`})).reverse()})}<small>Progres hanya tersimpan di browser dan perangkat ini.</small></div>`}
 $('#p-dash').onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.s)p=[t.dataset.s];else p=[subj(X.last[1]),X.last[1],t.dataset.o];r();tab('mat')};
 function goals(){if(X.day!==today()){X.day=today();X.goals=[]}$('#goals').innerHTML=['Menyelesaikan satu materi','Menyelesaikan satu kuis','Menghafal 10 kosakata','Memahami 5 rumus matematika','Menonton satu video pembelajaran'].map((x,n)=>`<p><label><input type="checkbox" data-g="${n}"${X.goals.includes(n)?' checked':''}> ${x}</label></p>`).join('')}
 $('#goals').onchange=e=>{const n=+e.target.dataset.g;X.goals=e.target.checked?[...X.goals,n]:X.goals.filter(v=>v!==n);keep()};
@@ -3928,7 +3941,7 @@ dash();
 
 /* ===== Pemeriksaan Pojok Kesehatan & Gejala Haid ===== */
 (()=>{
-const KEY='hlh_cek_v1';let D={};try{D=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const KEY='hlh_cek_v1';let D={};try{D=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){try{if(localStorage.getItem(KEY+'_cadangan')===null)localStorage.setItem(KEY+'_cadangan',localStorage.getItem(KEY))}catch(x){}}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 /* Format pertanyaan: teks|opsi;opsi  (* di teks = boleh banyak, ! di opsi = tanda bahaya) */
 const Q=s=>{const[t,o]=s.split('|');return{t:t.replace('*',''),m:t[0]==='*',o:o?o.split(';'):null}};
@@ -4079,7 +4092,7 @@ const alarm=a=>{const f=vals(a).filter(v=>String(v)[0]==='!').map(clean);
   if(a['1.6']==='Mungkin'&&a['3.3']==='Berat')f.push('Nyeri berat dengan kemungkinan hamil');
   return f.length?`<div class="ck-alert" role="alert"><b>🚨 Ada tanda bahaya. Segera cari pertolongan medis (IGD atau 119), tidak perlu menyelesaikan kuesioner.</b>${ul(f)}</div>`:''};
 
-const riwayat=()=>(D.hist||[]).length?'<details class="old"><summary>Riwayat hasil tersimpan</summary>'+D.hist.map((r,i)=>`<div class="ent"><div><b>${esc(r.d)} - ${esc(r.t)}</b><p>${esc(r.x)}</p></div><button class="btn ghost sm" data-w="del" data-i="${i}">Hapus</button></div>`).join('')+'</details>':'';
+const riwayat=()=>'<div class="old"><h3>Riwayat hasil tersimpan</h3>'+window.HLHHist.html({scope:'cek',unit:'hasil',empty:'Belum ada hasil tersimpan ♡',items:(D.hist||[]).map((r,i)=>({key:r.d+r.t+r.x,date:r.d,title:esc(r.t),body:`<p data-asli>${esc(r.x)}</p><div class="hx-aksi"><button type="button" class="btn ghost sm" data-w="del" data-i="${i}">Hapus</button></div>`})).reverse()})+'</div>';
 const views={};
 const hapusRiwayat=e=>{const b=e.target.closest('[data-w=del]');if(!b)return false;D.hist.splice(+b.dataset.i,1);keep();drawHist();if(views.pw)views.pw();return true};
 function drawHist(){const el=$('#hr');el.innerHTML=riwayat();el.onclick=hapusRiwayat}
