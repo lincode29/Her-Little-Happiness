@@ -31,7 +31,7 @@ const isCat=()=>tab==='cat'||tab==='fcat';
 const view=()=>songs.filter(s=>(tab==='lib'||(tab==='fav'?s.fav:s[key()].includes(cur)))&&low(s.judul+' '+s.penyanyi).includes(low(q)));
 const btn=(a,t,id='',label='')=>`<button type="button" class="btn ghost sm" data-a="${a}" data-id="${E(id)}"${label?` aria-label="${label}" title="${label}"`:''}>${t}</button>`;
 const chk=(c,on)=>`<label class="chk"><input type="checkbox" name="kat" value="${E(c.id)}"${on?' checked':''}> ${E(c.nama)}</label>`;
-const rows=()=>view().map(s=>`<li><b>${E(s.judul)}</b><small>${E(s.penyanyi)}</small><div class="mrow">${btn('play','▶ Putar',s.id)}${btn('fav',s.fav?'❤️':'🤍',s.id,s.fav?'Hapus dari favorit':'Tambah ke favorit')}${btn('edit','✏️ Edit',s.id)}${isCat()?btn('out','Keluarkan',s.id):''}${btn('del','🗑️',s.id,'Hapus lagu')}</div></li>`).join('')||`<li>${q?'Tidak ada lagu yang cocok.':tab==='fav'?'Belum ada favorit. Ketuk 🤍 pada lagu ♡':'Belum ada lagu di sini ♡'}</li>`;
+const rows=()=>view().map(s=>`<li><b>${E(s.judul)}</b><small>${E(s.penyanyi)}</small><div class="mrow">${btn('play','▶ Putar',s.id)}${btn('next','⏭ Berikutnya',s.id)}${btn('add','+ Antrean',s.id)}${btn('fav',s.fav?'❤️':'🤍',s.id,s.fav?'Hapus dari favorit':'Tambah ke favorit')}${btn('edit','✏️ Edit',s.id)}${isCat()?btn('out','Keluarkan',s.id):''}${btn('del','🗑️',s.id,'Hapus lagu')}</div></li>`).join('')||`<li>${q?'Tidak ada lagu yang cocok.':tab==='fav'?'Belum ada favorit. Ketuk 🤍 pada lagu ♡':'Belum ada lagu di sini ♡'}</li>`;
 const search=()=>`<input type="search" data-q placeholder="Cari judul atau penyanyi" aria-label="Cari lagu" value="${E(q)}"><ul data-list>${rows()}</ul>`;
 
 function songForm(){const s=edit||{judul:'',penyanyi:'',cats:[]};
@@ -98,6 +98,7 @@ async function act(a,id){const s=songs.find(x=>x.id===id),c=cats.find(x=>x.id===
  if(a==='open'){cur=id;q='';return render()}
  if(a==='cancel'){edit=null;return render()}
  if(a==='edit'){edit=s;tab='lib';q='';render();return $b('details').scrollIntoView({block:'nearest'})}
+ if(a==='next'||a==='add')return P.queue(songs.find(x=>x.id===id),a==='next');
  if(a==='play'){const l=view();return P.play(cats.find(x=>x.id===cur)?.nama||TABS[tab],l,l.findIndex(x=>x.id===id))}
  if(a==='newcat'){const i=$b('[name=baru]'),n=await addCat(i.value,'c');$b('[data-cats]').insertAdjacentHTML('beforeend',chk(n,true));i.value='';return say('Kategori dibuat ♡')}
  if(a==='fav'){const fav=!s.fav;await write([put({...s,fav,favCats:fav?s.favCats:[]})])}

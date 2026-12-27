@@ -1,0 +1,17 @@
+#music .wrap{max-width:960px}
+.ms-tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:16px}
+.ms-tabs button{flex:none;min-height:44px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--ink);font:inherit;cursor:pointer}
+.ms-tabs [aria-selected=true]{border-color:var(--acc);font-weight:700}
+.ms-p[hidden],.ms-mini[hidden]{display:none}
+@media(min-width:800px){.ms-now:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}}
+#music .mcover{width:200px;height:200px;border-radius:50%}
+#music.playing .mcover{animation:ms-spin 14s linear infinite}
+@keyframes ms-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#music.playing .mcover{animation:none}}
+#mList{max-height:420px;overflow:auto;margin-bottom:12px}
+.qrow{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.qrow.on{background:var(--pink)}
+.qrow .mitem{flex:1;min-width:0;border:0;background:none;overflow-wrap:anywhere}
+.qrow button:not(.mitem){min-width:40px;min-height:44px;border:0;background:none;color:var(--ink);cursor:pointer}
+.ms-mini{position:sticky;bottom:8px;z-index:5;display:flex;align-items:center;gap:8px;margin-right:56px;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh)}
+.ms-mini span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}

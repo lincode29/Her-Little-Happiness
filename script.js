@@ -2616,32 +2616,37 @@ const SONGS=[
 ];
 const M={Happy:[0,4],Sad:[6,1],Angry:[1,8],Anxious:[6,8],Tired:[5,1],Relaxed:[3,1],Excited:[0,7],'Need Motivation':[7]};
 const A={Studying:[2,3],Reading:[9,8],Sleeping:[5,8],Journaling:[3,9],Relaxing:[1,6],'Morning Routine':[0,7],'Self-Care':[4,6],Working:[2,3]};
-const au=new Audio();let list=[],i=-1,shuf=false,rep=false,obj='';au.volume=.7;
+const au=new Audio();let list=[],i=-1,shuf=false,rep=0,obj='',hist=[],fails=0;const seen=new Set(),key=x=>x.id||x.sid||x.audio;au.volume=.7;
 const t=n=>isFinite(n)?Math.floor(n/60)+':'+pad(Math.floor(n%60)):'0:00';
 const msg=x=>$('#mMsg').textContent=x;
-const draw=()=>$('#mList').innerHTML=list.length?list.map((x,n)=>`<button class="mitem${n===i?' on':''}" data-n="${n}">${n===i?'🎶':'♪'} ${esc(x.judul)} · ${esc(x.penyanyi)}</button>`).join(''):'<p>Belum ada lagu di playlist ini ♡</p>';
+const draw=()=>$('#mList').innerHTML=list.length?list.map((x,n)=>`<div class="qrow${n===i?' on':''}"><button class="mitem" data-n="${n}">${n===i?'🎶':n+1} ${esc(x.judul)} · ${esc(x.penyanyi)}</button><button data-o="-1" data-k="${n}" aria-label="Naikkan">↑</button><button data-o="1" data-k="${n}" aria-label="Turunkan">↓</button><button data-o="x" data-k="${n}" aria-label="Hapus dari antrean">✕</button></div>`).join(''):'<p>Antrean kosong. Tambahkan lagu dari Musikku atau Musik Publik ♡</p>';
 function open(name,ids){au.pause();au.removeAttribute('src');URL.revokeObjectURL(obj);i=-1;list=SONGS.filter(x=>ids.includes(x.kategori));$('#mListName').textContent=name;$('#mTitle').textContent='Pilih lagu';$('#mArtist').textContent='';$('#mCover').hidden=true;$('#mArt').hidden=false;msg('');draw()}
 function play(){au.play().catch(()=>msg('Lagu tidak bisa diputar. Periksa URL atau file audionya.'))}
-function load(n){i=n;const x=list[i];$('#mTitle').textContent=x.judul;$('#mArtist').textContent=x.penyanyi;$('#mCover').hidden=!x.cover;$('#mArt').hidden=!!x.cover;if(x.cover)$('#mCover').src=x.cover;draw();msg('');if(x.id){au.pause();au.removeAttribute('src');return window.HLHM.file(x.id).then(b=>{if(list[i]?.id!==x.id)return;URL.revokeObjectURL(obj);au.src=obj=URL.createObjectURL(b);play()}).catch(()=>msg('File lagu tidak ditemukan atau rusak.'))}if(!x.audio){au.pause();au.removeAttribute('src');return msg('Sumber audio lagu ini belum diisi.')}au.src=x.audio;play()}
-function step(d){if(!list.length)return msg('Playlist ini masih kosong. Tambahkan lagu di Perpustakaanku.');let n=(i+d+list.length)%list.length;if(shuf&&list.length>1)do n=Math.floor(Math.random()*list.length);while(n===i);load(n)}
+function load(n){i=n;seen.add(key(list[n]));const x=list[i];$('#mTitle').textContent=x.judul;$('#mArtist').textContent=x.penyanyi;$('#mCover').hidden=!x.cover;$('#mArt').hidden=!!x.cover;if(x.cover)$('#mCover').src=x.cover;draw();msg('');if(x.id){au.pause();au.removeAttribute('src');return window.HLHM.file(x.id).then(b=>{if(list[i]?.id!==x.id)return;URL.revokeObjectURL(obj);au.src=obj=URL.createObjectURL(b);play()}).catch(()=>fail('File lagu tidak ditemukan atau rusak.'))}if(!x.audio){au.pause();au.removeAttribute('src');return msg('Sumber audio lagu ini belum diisi.')}au.src=x.audio;play()}
+function fail(t){msg(t);if(++fails<list.length)step(1,true)}
+function step(d,auto){if(!list.length)return msg('Antrean masih kosong.');let n=i+d;
+if(shuf&&list.length>1){if(d<0&&hist.length)n=Math.max(0,list.findIndex(x=>key(x)===hist[hist.length-1])),hist.pop();else{let c=list.map((x,k)=>k).filter(k=>k!==i&&!seen.has(key(list[k])));if(!c.length){if(auto&&rep!==1)return;seen.clear();c=list.map((x,k)=>k).filter(k=>k!==i)}if(i>=0)hist.push(key(list[i]));n=c[Math.random()*c.length|0]}}else if(auto&&n>=list.length&&rep!==1)return;
+load((n+list.length)%list.length)}
 $('#mPlay').onclick=()=>{if(i<0)return step(1);if(!au.getAttribute('src'))return msg('Sumber audio belum tersedia.');au.paused?play():au.pause()};
 $('#mNext').onclick=()=>step(1);$('#mPrev').onclick=()=>step(-1);
 $('#mShuf').onclick=e=>{shuf=!shuf;e.target.textContent='🔀 Acak'+(shuf?' ✓':'')};
-$('#mRep').onclick=e=>{rep=!rep;e.target.textContent='🔁 Ulang'+(rep?' ✓':'')};
+$('#mRep').onclick=e=>{rep=(rep+1)%3;e.target.textContent=['➡️ Berurutan','🔁 Ulang semua','🔂 Ulang satu'][rep]};
 $('#mVol').oninput=e=>au.volume=+e.target.value;
 $('#mSeek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/100*au.duration};
 au.ontimeupdate=au.onloadedmetadata=au.onemptied=()=>{$('#mSeek').value=au.duration?au.currentTime/au.duration*100:0;$('#mTime').textContent=t(au.currentTime)+' / '+t(au.duration)};
-au.onplay=au.onpause=()=>$('#mPlay').textContent=au.paused?'▶ Play':'⏸ Pause';
-au.onended=()=>rep?play():step(1);au.onerror=()=>{if(au.getAttribute('src'))msg('File audio tidak ditemukan atau tidak valid.')};
-$('#mList').onclick=e=>{const b=e.target.closest('[data-n]');if(b)load(+b.dataset.n)};
-[['#mCat',Object.fromEntries(C.map((c,n)=>[c,[n]]))],['#mMood',M],['#mAct',A]].forEach(([el,o])=>{$(el).innerHTML=Object.keys(o).map(k=>`<button class="btn ghost sm">${k}</button>`).join('');$(el).onclick=e=>{const k=e.target.textContent;if(o[k])open(k,o[k])}});
-open(C[0],[0]);
+au.onplay=au.onpause=()=>{$('#mPlay').textContent=au.paused?'▶ Play':'⏸ Pause';$('#music').classList.toggle('playing',!au.paused)};au.onplaying=()=>fails=0;
+au.onended=()=>window.HLHM.ended?.()||(rep===2?play():step(1,true));au.onerror=()=>{if(au.getAttribute('src'))fail('File audio tidak ditemukan atau tidak valid.')};
+$('#mList').onclick=e=>{const b=e.target.closest('[data-n],[data-o]');if(!b)return;const{n,o,k}=b.dataset;if(n)load(+n);else o==='x'?window.HLHM.remove(+k):window.HLHM.move(+k,+o)};
+[['#mCat',Object.fromEntries(C.map((c,n)=>[c,[n]]))],['#mMood',M],['#mAct',A]].forEach(([el,o])=>{$(el).innerHTML=Object.keys(o).map(k=>`<button class="btn ghost sm">${k}</button>`).join('');$(el).onclick=e=>{const k=e.target.textContent;if(!o[k])return;if(!SONGS.some(x=>o[k].includes(x.kategori)))return msg('Belum ada lagu di '+k+'. Antreanmu tetap aman ♡');open(k,o[k])}});
+open('Lagu pilihanmu',[]);
 /* Penghubung untuk music-plus.js: tetap satu pemutar */
 window.HLHM={play(name,l,n){open(name,[]);list=l;load(n)},
-sync(m){const cur=list[i],next=list.map(x=>x.id?m.get(x.id):x).filter(Boolean);
-if(cur?.id&&!m.has(cur.id))open($('#mListName').textContent,[]);
-else if(cur){const x=cur.id?m.get(cur.id):cur;i=next.indexOf(x);$('#mTitle').textContent=x.judul;$('#mArtist').textContent=x.penyanyi;$('#mCover').hidden=!x.cover;$('#mArt').hidden=!!x.cover;if(x.cover)$('#mCover').src=x.cover}
-list=next;draw()}};
+sync(m){if(list[i]?.id&&!m.has(list[i].id))this.remove(i);const gone=list.slice(0,Math.max(i,0)).filter(x=>x.id&&!m.has(x.id)).length;list=list.map(x=>x.id?m.get(x.id):x).filter(Boolean);if(i>=0){i-=gone;const x=list[i];if(x){$('#mTitle').textContent=x.judul;$('#mArtist').textContent=x.penyanyi}}draw()},
+queue(x,next){list.splice(next&&i>=0?i+1:list.length,0,{...x});draw();msg(next?'Akan diputar berikutnya ♡':'Masuk antrean ♡')},
+move(n,d){const t=n+d;if(t<0||t>=list.length)return;[list[n],list[t]]=[list[t],list[n]];if(i===n)i=t;else if(i===t)i=n;draw()},
+remove(n){const on=!au.paused,cur=n===i;list.splice(n,1);if(n<i)i--;if(cur){au.pause();au.removeAttribute('src');i=-1;$('#mTitle').textContent='Pilih lagu';$('#mArtist').textContent='';if(on&&list.length)return load(Math.min(n,list.length-1))}draw()},
+clear(){while(list.length)this.remove(list.length-1)},
+halt(r){au.pause();if(r)au.currentTime=0},playing:()=>!au.paused,mute:()=>au.muted=!au.muted};
 })();
 
 /* ===== ACADEMIC LEARNING CENTER ===== */
