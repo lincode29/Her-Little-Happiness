@@ -1,0 +1,11 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Admin Musik</title><link rel="stylesheet" href="admin.css"><style>select,textarea{width:100%;box-sizing:border-box;padding:10px}input[type=checkbox]{display:inline;width:auto}fieldset label{display:inline-block;margin-right:12px}progress{width:100%}audio{width:100%}li{margin-bottom:12px}</style></head><body><main>
+<h1>Admin Musik</h1>
+<form id="login"><label>Email<input name="email" type="email" required></label><label>Kata sandi<input name="pass" type="password" required></label><button>Masuk</button></form>
+<div id="panel" hidden><button id="logout">Keluar</button>
+<h2 id="judul">Add Local Song</h2>
+<form id="song"><label>File audio (MP3/WAV/OGG, maks. 20 MB)<input name="audio" type="file" accept=".mp3,.wav,.ogg"></label><audio id="prev" controls hidden></audio>
+<label>Judul<input name="title" required maxlength="100"></label><label>Artis<input name="artist" required maxlength="100"></label><label>Album (opsional)<input name="album"></label><label>Sampul (opsional, JPG/PNG/WEBP, maks. 2 MB)<input name="cover" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<div id="tags"></div><label>Deskripsi (opsional)<textarea name="description"></textarea></label><label><input name="published" type="checkbox"> Publikasikan</label>
+<progress id="bar" max="100" value="0" hidden></progress><button>Simpan</button> <button type="button" id="batal">Batal</button></form>
+<h2>Daftar lagu</h2><ul id="list"></ul></div>
+<p id="msg" role="status" style="position:sticky;bottom:0;background:#fff6f8"></p></main><script src="config.js"></script><script src="admin-music.js"></script></body></html>
