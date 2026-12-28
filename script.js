@@ -2627,14 +2627,18 @@ function fail(t){msg(t);if(++fails<list.length)step(1,true)}
 function step(d,auto){if(!list.length)return msg('Antrean masih kosong.');let n=i+d;
 if(shuf&&list.length>1){if(d<0&&hist.length)n=Math.max(0,list.findIndex(x=>key(x)===hist[hist.length-1])),hist.pop();else{let c=list.map((x,k)=>k).filter(k=>k!==i&&!seen.has(key(list[k])));if(!c.length){if(auto&&rep!==1)return;seen.clear();c=list.map((x,k)=>k).filter(k=>k!==i)}if(i>=0)hist.push(key(list[i]));n=c[Math.random()*c.length|0]}}else if(auto&&n>=list.length&&rep!==1)return;
 load((n+list.length)%list.length)}
-$('#mPlay').onclick=()=>{if(i<0)return step(1);if(!au.getAttribute('src'))return msg('Sumber audio belum tersedia.');au.paused?play():au.pause()};
+$('#mPlay').onclick=()=>{if(i<0)return step(1);if(!au.getAttribute('src'))return msg('Sumber audio belum tersedia.');on()?au.pause():play()};
 $('#mNext').onclick=()=>step(1);$('#mPrev').onclick=()=>step(-1);
 $('#mShuf').onclick=e=>{shuf=!shuf;e.target.textContent='🔀 Acak'+(shuf?' ✓':'')};
 $('#mRep').onclick=e=>{rep=(rep+1)%3;e.target.textContent=['➡️ Berurutan','🔁 Ulang semua','🔂 Ulang satu'][rep]};
 $('#mVol').oninput=e=>au.volume=+e.target.value;
 $('#mSeek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/100*au.duration};
 au.ontimeupdate=au.onloadedmetadata=au.onemptied=()=>{$('#mSeek').value=au.duration?au.currentTime/au.duration*100:0;$('#mTime').textContent=t(au.currentTime)+' / '+t(au.duration)};
-au.onplay=au.onpause=()=>{$('#mPlay').textContent=au.paused?'▶ Play':'⏸ Pause';$('#music').classList.toggle('playing',!au.paused)};au.onplaying=()=>{fails=0;if(fresh){fresh=false;window.HLHM.onsong?.(list[i])}};
+/* Satu-satunya sumber status putar: elemen au. Semua tombol mengikuti lewat hlh:playstate. */
+const on=()=>!au.paused&&!au.ended&&!au.error&&!!au.getAttribute('src');
+const sync=()=>{const p=on();$('#mPlay').textContent=p?'⏸ Pause':'▶ Play';$('#music').classList.toggle('playing',p);document.dispatchEvent(new CustomEvent('hlh:playstate'))};
+for(const ev of['play','pause','playing','ended','emptied','error'])au.addEventListener(ev,sync);
+au.onplaying=()=>{fails=0;if(fresh){fresh=false;window.HLHM.onsong?.(list[i])}};
 au.onended=()=>window.HLHM.ended?.()||(rep===2?play():step(1,true));au.onerror=()=>{if(au.getAttribute('src'))fail('File audio tidak ditemukan atau tidak valid.')};
 $('#mList').onclick=e=>{const b=e.target.closest('[data-n],[data-o]');if(!b)return;const{n,o,k}=b.dataset;if(n)load(+n);else o==='x'?window.HLHM.remove(+k):window.HLHM.move(+k,+o)};
 open('Lagu pilihanmu',[]);
@@ -2647,7 +2651,7 @@ remove(n){const on=!au.paused,cur=n===i;list.splice(n,1);if(n<i)i--;if(cur){au.p
 clear(){while(list.length)this.remove(list.length-1)},
 reorder(a,b){if(a===b||b<0||b>=list.length)return;const cur=list[i],[x]=list.splice(a,1);list.splice(b,0,x);if(cur)i=list.indexOf(cur);draw()},
 pos:()=>({i,t:au.currentTime}),seekNext:t=>seekTo=t,mode:()=>[rep,shuf],
-halt(r){au.pause();if(r)au.currentTime=0},playing:()=>!au.paused,mute:()=>au.muted=!au.muted};
+halt(r){au.pause();if(r)au.currentTime=0},playing:on,mute:()=>au.muted=!au.muted};
 })();
 
 /* ===== ACADEMIC LEARNING CENTER ===== */

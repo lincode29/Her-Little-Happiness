@@ -47,7 +47,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a=play][da
 function paint(){const r=row(),on=$('#mPlay').textContent.includes('⏸');ff.disabled=!r;ff.title=r?'':'Favorit tidak tersedia untuk lagu ini';
 ff.textContent=(r?.fav?'❤️':'🤍')+' Favorit';const[rp,sf]=P.mode();dots.classList.toggle('on',!!(rp||sf));if(mini.hidden)closeMenu();mini.style.setProperty('--p',$('#mSeek').value);
 for(const b of document.querySelectorAll('[data-a=play][data-id]')){const t=on&&cur()&&b.dataset.id===String(id(cur()))?'⏸':'▶';if(b.textContent.length<3&&b.textContent!==t)b.textContent=t}}
-setInterval(paint,500);
+setInterval(paint,500);document.addEventListener('hlh:playstate',paint);
 let q='';const pub=$('[data-pub]'),s=document.createElement('input');s.type='search';s.className='ms-q';s.placeholder='Cari musik publik';s.setAttribute('aria-label',s.placeholder);
 const place=()=>{const t=pub.querySelector('[data-qslot]');if(t&&s.parentNode!==t)t.append(s)};
 const find=()=>{for(const li of pub.querySelectorAll('li.ms-row'))li.hidden=!li.querySelector('span').textContent.toLowerCase().includes(q)};

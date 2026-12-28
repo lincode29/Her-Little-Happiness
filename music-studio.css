@@ -145,3 +145,8 @@ body:has(>.ms-tabs:not([hidden])):has(.ms-mini:not([hidden])) #top{bottom:calc(1
 .ms-menu input{margin:6px 0;background:#fff;color:#2b1536}
 .ms-menu p{margin:8px 12px}
 @media(max-width:380px){.ms-mini{padding:8px}.ms-mini .btn{min-width:36px;padding:0 4px}}
+
+/* Header menutup tab koleksi saat digulir */
+body:has(#music:not([hidden])) .nav{background:var(--bg);backdrop-filter:none}
+.ms-mini .ms-pp{display:inline-grid;place-items:center}
+@media(hover:hover){.ms-mini .btn:hover{filter:brightness(1.15)}}

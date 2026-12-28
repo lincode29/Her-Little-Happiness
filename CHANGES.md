@@ -66,3 +66,7 @@ Still outside this work: album/genre/year metadata, embedded cover art, admin pa
 - Mini player: ⏮, ⏯, ⏭, ⋮ (Favorit, Acak, Ulangi, Tambah ke Playlist).
 - Bar Semua/Favorit/Playlist tidak sticky lagi.
 - Cache sw.js naik ke hlh-v8.
+
+## Sinkron Putar/Jeda
+- Tombol mini player mengikuti status audio asli (ikon Putar/Jeda).
+- Header Music Corner dibuat solid agar tab koleksi tertutup saat digulir. Cache hlh-v9.

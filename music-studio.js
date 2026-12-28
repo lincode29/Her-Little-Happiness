@@ -5,7 +5,7 @@ const el=(tag,cls,html='')=>Object.assign(document.createElement(tag),{className
 const card=s=>$(s)?.closest('.card');
 const T=[['Diputar',[card('#mTitle'),card('#mList')]],['Musik Publik',[w.querySelector('[data-pub]')]],['Musikku',[w.querySelector('.mx')]],['Jelajah',[$('#mFind')]],['Timer Tidur',[el('div','card c')]],['Pustaka',[Object.assign(el('div','card'),{id:'mLib'})]],['Koleksi',[Object.assign(el('div','card'),{id:'mCol'})]]];
 const nav=el('div','ms-tabs');nav.setAttribute('role','tablist');w.append(nav,$('#mMsg'));
-const mini=el('div','ms-mini','<span></span><button class="btn sm" aria-label="Putar atau jeda">⏯</button><button class="btn ghost sm" aria-label="Lagu berikutnya">⏭</button>');
+const mini=el('div','ms-mini','<span></span><button type="button" class="btn sm ms-pp"></button><button class="btn ghost sm" aria-label="Lagu berikutnya">⏭</button>');
 let tab=0;
 const panels=T.map(([name,kids],k)=>{const p=el('div','ms-p'+(k?'':' ms-now'));p.append(...kids.filter(Boolean));w.append(p);
  const b=el('button','',name);b.type='button';b.setAttribute('role','tab');b.onclick=()=>show(k);nav.append(b);return p});
@@ -13,7 +13,10 @@ document.body.append(mini);mini.querySelector('span').onclick=()=>{location.hash
 const im=el('img','');im.alt='';mini.prepend(im);mini.insertBefore(mini.children[1],im.nextSibling);
 P.showTab=show;
 function show(k){tab=k;P.onTab?.(k);panels.forEach((p,n)=>{p.hidden=n!==k;nav.children[n].setAttribute('aria-selected',n===k)});[...icons.children].forEach((b,n)=>b.setAttribute('aria-pressed',k===[3,5][n]));if(k===3)P.findOpen?.();if(k===5)P.libOpen?.();paint()}
-const [bPlay,bNext]=mini.querySelectorAll('button');bPlay.onclick=()=>$('#mPlay').click();bNext.onclick=()=>$('#mNext').click();
+const [bPlay,bNext]=mini.querySelectorAll('button');bPlay.onclick=()=>$('#mPlay').click();
+const drawPP=()=>{const on=P.playing(),t=on?'Jeda':'Putar';bPlay.innerHTML=`<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="${on?'M6 5h4v14H6zM14 5h4v14h-4z':'M8 5v14l11-7z'}"/></svg>`;bPlay.setAttribute('aria-label',t);bPlay.title=t};
+document.addEventListener('hlh:playstate',drawPP);drawPP();
+bNext.onclick=()=>$('#mNext').click();
 const clr=el('button','btn ghost sm','Kosongkan antrean');clr.onclick=()=>confirm('Kosongkan antrean?')&&P.clear();$('#mList').after(clr);
 const mute=el('button','btn ghost sm','Bisukan');mute.onclick=()=>mute.textContent=P.mute()?'Suarakan':'Bisukan';$('#mVol').closest('label').after(mute);
 /* Antrean tersimpan: hanya referensi lagu, bukan salinan file. */
