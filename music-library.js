@@ -73,6 +73,7 @@ box.onclick=async e=>{const b=e.target.closest('button');if(!b)return;const{a,pl
  if(a==='del'){const ids=chosen.filter(r=>r.from==='Musikku').map(r=>r.track.id);if(!ids.length)return say('Hanya lagu di Musikku yang bisa dihapus.');if(!confirm('Hapus permanen '+ids.length+' lagu beserta filenya?'))return;await P.removeLocal(ids);sel.clear()}
  if(a==='clearh'&&confirm('Hapus riwayat putar?')){h={sec:h.sec,songs:{}};save()}
  render()};
+P.allRows=all;
 P.libOpen=()=>{render();P.reload?.().then(render)};
 /* Geser antrean dengan mouse atau sentuhan. */
 let from=null;ml.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(g){from=+g.dataset.g;e.preventDefault()}});

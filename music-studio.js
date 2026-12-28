@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s),P=window.HLHM,w=$('#music .wrap');if(!P||!w)return;
 const el=(tag,cls,html='')=>Object.assign(document.createElement(tag),{className:cls,innerHTML:html});
 const card=s=>$(s)?.closest('.card');
-const T=[['Diputar',[card('#mTitle'),card('#mList')]],['Musik Publik',[w.querySelector('[data-pub]')]],['Musikku',[w.querySelector('.mx')]],['Jelajah',[$('#mFind')]],['Timer Tidur',[el('div','card c')]],['Pustaka',[Object.assign(el('div','card'),{id:'mLib'})]]];
+const T=[['Diputar',[card('#mTitle'),card('#mList')]],['Musik Publik',[w.querySelector('[data-pub]')]],['Musikku',[w.querySelector('.mx')]],['Jelajah',[$('#mFind')]],['Timer Tidur',[el('div','card c')]],['Pustaka',[Object.assign(el('div','card'),{id:'mLib'})]],['Koleksi',[Object.assign(el('div','card'),{id:'mCol'})]]];
 const nav=el('div','ms-tabs');nav.setAttribute('role','tablist');w.append(nav,$('#mMsg'));
 const mini=el('div','ms-mini','<span></span><button class="btn sm" aria-label="Putar atau jeda">⏯</button><button class="btn ghost sm" aria-label="Lagu berikutnya">⏭</button>');
 let tab=0;
@@ -11,7 +11,8 @@ const panels=T.map(([name,kids],k)=>{const p=el('div','ms-p'+(k?'':' ms-now'));p
  const b=el('button','',name);b.type='button';b.setAttribute('role','tab');b.onclick=()=>show(k);nav.append(b);return p});
 document.body.append(mini);mini.querySelector('span').onclick=()=>{location.hash='music';document.querySelector('[data-go=music]').click();show(0)};
 const im=el('img','');im.alt='';mini.prepend(im);mini.insertBefore(mini.children[1],im.nextSibling);
-function show(k){tab=k;panels.forEach((p,n)=>{p.hidden=n!==k;nav.children[n].setAttribute('aria-selected',n===k)});[...icons.children].forEach((b,n)=>b.setAttribute('aria-pressed',k===[3,5][n]));if(k===3)P.findOpen?.();if(k===5)P.libOpen?.();paint()}
+P.showTab=show;
+function show(k){tab=k;P.onTab?.(k);panels.forEach((p,n)=>{p.hidden=n!==k;nav.children[n].setAttribute('aria-selected',n===k)});[...icons.children].forEach((b,n)=>b.setAttribute('aria-pressed',k===[3,5][n]));if(k===3)P.findOpen?.();if(k===5)P.libOpen?.();paint()}
 const [bPlay,bNext]=mini.querySelectorAll('button');bPlay.onclick=()=>$('#mPlay').click();bNext.onclick=()=>$('#mNext').click();
 const clr=el('button','btn ghost sm','Kosongkan antrean');clr.onclick=()=>confirm('Kosongkan antrean?')&&P.clear();$('#mList').after(clr);
 const mute=el('button','btn ghost sm','Bisukan');mute.onclick=()=>mute.textContent=P.mute()?'Suarakan':'Bisukan';$('#mVol').closest('label').after(mute);
@@ -55,7 +56,7 @@ document.addEventListener('keydown',e=>{if($('#music').hidden||e.ctrlKey||e.meta
 const icons=el('span','ms-icons');
 [[3,'Jelajah','<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>'],[5,'Pustaka','<path d="m16 6 4 14M12 6v14M8 8v12M4 4v16"/>']].forEach(([k,name,d])=>{const b=el('button','ms-ic',`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${d}</svg>`);b.type='button';b.title=name;b.setAttribute('aria-label',name);b.onclick=()=>{show(k);nav.scrollIntoView()};nav.children[k].hidden=true;icons.append(b)});
 $('#gbar').append(icons);
-nav.children[4].hidden=true;box.hidden=true;$('#mSleep').closest('.card').append(box);box.classList.remove('card');
+nav.children[4].hidden=nav.children[6].hidden=true;box.hidden=true;$('#mSleep').closest('.card').append(box);box.classList.remove('card');
 $('#mSleep').onclick=e=>{box.hidden=!box.hidden;e.currentTarget.setAttribute('aria-expanded',!box.hidden)};
 show(0);
 })();

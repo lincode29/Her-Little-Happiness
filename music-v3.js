@@ -23,11 +23,6 @@ function paint(){const r=row(),on=$('#mPlay').textContent.includes('⏸');for(co
 fm.textContent=r?.fav?'❤️':'🤍';ff.textContent=fm.textContent+' Favorit';mini.style.setProperty('--p',$('#mSeek').value);
 for(const b of document.querySelectorAll('[data-a=play][data-id]')){const t=on&&cur()&&b.dataset.id===String(id(cur()))?'⏸':'▶';if(b.textContent.length<3&&b.textContent!==t)b.textContent=t}}
 setInterval(paint,500);
-mx?.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const{v,n}=b.dataset,l=P.lists?.()||{};
-if(v==='new'){const t=prompt('Nama playlist:')?.trim().slice(0,40);if(t&&!Object.hasOwn(l,t))P.setList(t,[])}
-if(v==='del'&&confirm('Hapus playlist ini?'))P.setList(n);
-if(v==='play'){const a=rows(),s=(l[n]||[]).map(k=>a.find(r=>id(r.track)===k)?.track).filter(Boolean);if(s.length)return P.play(n,s.map(t=>({...t})),0)}
-mx.querySelector('[data-a=tab][data-id=pl]').click()});
 let q='';const pub=$('[data-pub]'),s=document.createElement('input');s.type='search';s.className='ms-q';s.placeholder='Cari musik publik';s.setAttribute('aria-label',s.placeholder);pub.before(s);
 const find=()=>{for(const li of pub.querySelectorAll('li.ms-row'))li.hidden=!li.querySelector('span').textContent.toLowerCase().includes(q)};
 s.oninput=()=>{q=s.value.toLowerCase().trim();find()};new MutationObserver(find).observe(pub,{childList:true,subtree:true});

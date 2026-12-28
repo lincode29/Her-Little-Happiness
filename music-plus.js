@@ -2,7 +2,7 @@
 (()=>{
 const P=window.HLHM,player=document.querySelector('#music .card');
 if(!P||!player)return;
-const TABS={lib:'Semua',fav:'Favorit',pl:'Playlist',cat:'Kategoriku',fcat:'Kategori Favorit',sug:'Saran Lagu'};
+const TABS={lib:'Perpustakaanku',cat:'Kategoriku',fav:'Favorit',fcat:'Kategori Favorit',sug:'Saran Lagu'};
 const HOSTS=['youtube.com','youtu.be','spotify.com','spotify.link','music.apple.com','soundcloud.com','deezer.com','joox.com','tidal.com','bandcamp.com'];
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
