@@ -9,7 +9,8 @@ P.onsong=x=>{const k=key(x);h.songs[k]={n:(h.songs[k]?.n||0)+1,at:Date.now()};sa
 setInterval(()=>{if(P.playing()&&++h.sec%5===0)save()},1000);addEventListener('pagehide',save);
 const DK='hlh_durations';let D={};try{D=JSON.parse(localStorage.getItem(DK))||{}}catch{}
 const order=r=>lists()[f.list]?.indexOf(pid(r))??0,time=d=>d?`, ${Math.floor(d/60)}:${String(Math.floor(d%60)).padStart(2,'0')}`:'';
-const all=()=>Object.values(P.src).flatMap(f=>f()).filter(r=>r.track).map(r=>({added:0,...r,...h.songs[key(r.track)],k:key(r.track),dur:r.dur>0?r.dur:D[key(r.track)]}));
+/* Daftar gabungan dibuat sekali per giliran kerja, bukan per lagu. */
+let memo;const all=()=>{if(!memo){memo=Object.values(P.src).flatMap(f=>f()).filter(r=>r.track).map(r=>({added:0,...r,...h.songs[key(r.track)],k:key(r.track),dur:r.dur>0?r.dur:D[key(r.track)]}));queueMicrotask(()=>memo=null)}return memo};
 const lists=()=>P.lists?.()||{},tags=r=>[...r.cats,...r.moods,...r.acts];
 const f={src:'',tag:'',show:'',list:'',sort:'az'},sel=new Set();
 const cmp=(a,b)=>a.localeCompare(b,'id'),by={az:(a,b)=>cmp(a.title,b.title),za:(a,b)=>cmp(b.title,a.title),aa:(a,b)=>cmp(a.artist,b.artist),ab:(a,b)=>cmp(b.artist,a.artist),new:(a,b)=>b.added-a.added,old:(a,b)=>a.added-b.added,last:(a,b)=>(b.at||0)-(a.at||0),top:(a,b)=>(b.n||0)-(a.n||0),pl:(a,b)=>order(a)-order(b),short:(a,b)=>(a.dur||1e9)-(b.dur||1e9),long:(a,b)=>(b.dur||0)-(a.dur||0)};

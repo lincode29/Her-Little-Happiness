@@ -43,8 +43,10 @@ const isCat=()=>tab==='cat'||tab==='fcat';
 const view=()=>songs.filter(s=>(tab==='lib'||(tab==='fav'?s.fav:s[key()].includes(cur)))&&low(s.judul+' '+s.penyanyi).includes(low(q)));
 const btn=(a,t,id='',label='')=>`<button type="button" class="btn ghost sm" data-a="${a}" data-id="${E(id)}"${label?` aria-label="${label}" title="${label}"`:''}>${t}</button>`;
 const chk=(c,on)=>`<label class="chk"><input type="checkbox" name="kat" value="${E(c.id)}"${on?' checked':''}> ${E(c.nama)}</label>`;
-const rows=()=>view().map(s=>`<li class="ms-row">${s.cover?`<img class="mc-cv" src="${s.cover}" alt="">`:'<i class="mc-cv">🎵</i>'}<span><b>${E(s.judul)}</b><small>${E(s.penyanyi)}</small></span><div class="mc-act">${btn('play','▶',s.id)}${btn('fav',s.fav?'❤️':'🤍',s.id)}${btn('add','＋ Antrean',s.id)}<details class="mc-menu"><summary aria-label="Menu lagu">⋮</summary><div>${btn('next','Putar berikutnya',s.id)}<button type="button" class="btn ghost sm" data-plx="${s.id}">Tambah ke playlist</button>${btn('edit','Edit',s.id)}${isCat()?btn('out','Keluarkan dari kategori',s.id):''}${btn('del','Hapus lagu',s.id)}</div></details></div></li>`).join('')||`<li>${q?'Tidak ada lagu yang cocok.':tab==='fav'?'Belum ada favorit ♡':'Belum ada lagu di sini ♡'}</li>`;
-const search=()=>`<input type="search" data-q placeholder="Cari judul atau penyanyi" aria-label="Cari lagu" value="${E(q)}"><ul data-list>${rows()}</ul>`;
+let shownL=100;
+const moreBtn=()=>{const n=view().length-shownL;return n>0?`<button type="button" class="btn ghost sm" data-lmore>Muat lagi (${n} lagi)</button>`:''};
+const rows=(from=0)=>view().slice(from,shownL).map(s=>`<li class="ms-row">${s.cover?`<img class="mc-cv" src="${s.cover}" alt="">`:'<i class="mc-cv">🎵</i>'}<span><b>${E(s.judul)}</b><small>${E(s.penyanyi)}</small></span><div class="mc-act">${btn('play','▶',s.id)}${btn('fav',s.fav?'❤️':'🤍',s.id)}${btn('add','＋ Antrean',s.id)}<details class="mc-menu"><summary aria-label="Menu lagu">⋮</summary><div>${btn('next','Putar berikutnya',s.id)}<button type="button" class="btn ghost sm" data-plx="${s.id}">Tambah ke playlist</button>${btn('edit','Edit',s.id)}${isCat()?btn('out','Keluarkan dari kategori',s.id):''}${btn('del','Hapus lagu',s.id)}</div></details></div></li>`).join('')||`<li>${q?'Tidak ada lagu yang cocok.':tab==='fav'?'Belum ada favorit ♡':'Belum ada lagu di sini ♡'}</li>`;
+const search=()=>`<input type="search" data-q placeholder="Cari judul atau penyanyi" aria-label="Cari lagu" value="${E(q)}"><ul data-list>${rows()}</ul><div data-more>${moreBtn()}</div>`;
 
 function songForm(){const s=edit||{judul:'',penyanyi:'',cats:[]};
  return `<details${edit?' open':''}><summary>${edit?'Edit lagu':'+ Tambah lagu dari perangkat'}</summary><form data-f="song">
@@ -130,7 +132,8 @@ async function act(a,id){const s=songs.find(x=>x.id===id),c=cats.find(x=>x.id===
 async function run(fn){if(busy)return;busy=true;try{await ready;await fn()}catch(e){say(e?.name==='QuotaExceededError'?'Penyimpanan perangkat penuh. Hapus beberapa lagu lalu coba lagi.':e?.message||'Penyimpanan gagal.')}finally{busy=false}}
 box.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){say('');run(()=>act(b.dataset.a,b.dataset.id))}});
 box.addEventListener('submit',e=>{e.preventDefault();run(()=>submit(e.target))});
-box.addEventListener('input',e=>{if(e.target.matches('[data-q]')){q=e.target.value;$b('[data-list]').innerHTML=rows()}});
+box.addEventListener('input',e=>{if(e.target.matches('[data-q]')){q=e.target.value;shownL=100;$b('[data-list]').innerHTML=rows();$b('[data-more]').innerHTML=moreBtn()}});
+box.addEventListener('click',e=>{if(e.target.closest('[data-a=tab],[data-a=open]')){shownL=100;return}if(!e.target.closest('[data-lmore]'))return;const from=shownL;shownL+=100;$b('[data-list]').insertAdjacentHTML('beforeend',rows(from));$b('[data-more]').innerHTML=moreBtn()},true);
 box.addEventListener('change',e=>{if(e.target.matches('[data-add]')&&e.target.value)run(async()=>{const s=songs.find(x=>x.id===e.target.value),k=key();await write([put({...s,[k]:[...new Set([...s[k],cur])]})]);await refresh()})});
 render();run(refresh);
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});

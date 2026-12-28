@@ -72,3 +72,5 @@ Still outside this work: album/genre/year metadata, embedded cover art, admin pa
 - Header Music Corner dibuat solid agar tab koleksi tertutup saat digulir. Cache hlh-v9.
 - Tab Semua/Favorit/Playlist memakai gaya chip Pustaka. Cache hlh-v10.
 - Tab Semua/Favorit/Playlist kini sticky di bawah header (menggantikan perilaku gulir di belakang header). Cache hlh-v11.
+- Musik Publik: ambil semua baris bertahap, tampil per 100, unduh dari menu ⋮, putar offline. Cache hlh-v12.
+- Antrean dan Favorit masuk menu ⋮ Musik Publik; Musikku tampil per 100; daftar publik tampil sebelum semua termuat. Cache hlh-v13.

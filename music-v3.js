@@ -50,6 +50,5 @@ for(const b of document.querySelectorAll('[data-a=play][data-id]')){const t=on&&
 setInterval(paint,500);document.addEventListener('hlh:playstate',paint);
 let q='';const pub=$('[data-pub]'),s=document.createElement('input');s.type='search';s.className='ms-q';s.placeholder='Cari musik publik';s.setAttribute('aria-label',s.placeholder);
 const place=()=>{const t=pub.querySelector('[data-qslot]');if(t&&s.parentNode!==t)t.append(s)};
-const find=()=>{for(const li of pub.querySelectorAll('li.ms-row'))li.hidden=!li.querySelector('span').textContent.toLowerCase().includes(q)};
-s.oninput=()=>{q=s.value.toLowerCase().trim();find()};place();new MutationObserver(()=>{place();find()}).observe(pub,{childList:true,subtree:true});
+let wait;s.oninput=()=>{q=s.value.toLowerCase().trim();clearTimeout(wait);wait=setTimeout(()=>P.pubFind?.(q),200)};place();new MutationObserver(place).observe(pub,{childList:true,subtree:true});
 })();

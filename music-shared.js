@@ -11,11 +11,18 @@ let hd={t:'Perpustakaan Bersama',d:'Lagu pilihan dari pemilik website'};try{hd={
 const url=p=>C.url+'/storage/v1/object/public/music/'+p;
 const get=async q=>{const r=await fetch(C.url+'/rest/v1/'+q,{headers:{apikey:C.anonKey}});if(!r.ok)throw new Error();return r.json()};
 const ids=s=>s.music_song_tags.map(x=>x.tag_id);
-const match=()=>songs.filter(s=>Object.values(pick).every(a=>a.some(t=>ids(s).includes(t)))&&(!sel.has('fav')||my.fav.includes(s.id))&&P.match(P.src.publik?.().find(r=>r.key==='p'+s.id),sel)&&(view==='all'||(view==='fav'?my.fav:my.lists[view.slice(2)]||[]).includes(s.id)));
+let shown=100,q='';
+const match=()=>{const R=new Map((P.src.publik?.()||[]).map(r=>[r.key,r]));return songs.filter(s=>(!q||(s.title+' '+s.artist).toLowerCase().includes(q))&&Object.values(pick).every(a=>a.some(t=>ids(s).includes(t)))&&(!sel.has('fav')||my.fav.includes(s.id))&&P.match(R.get('p'+s.id),sel)&&(view==='all'||(view==='fav'?my.fav:my.lists[view.slice(2)]||[]).includes(s.id)))};
+const off=window.HLHoff,dl=s=>`<button type="button" class="btn ghost sm" data-a="dl" data-id="${E(s.id)}">⬇️ ${off.has(s.id)?'Unduh berkas lagi':'Unduh'}</button>${off.has(s.id)?b('rm','🗑 Hapus unduhan',s.id):''}`;
+const rowsHtml=l=>l.slice(0,shown).map(s=>`<li class="ms-row">${s.cover_path?`<img class="mc-cv" src="${url(s.cover_path)}" alt="">`:'<i class="mc-cv">🎵</i>'}<span><b>${E(s.title)}${my.fav.includes(s.id)?' ❤️':''}</b><small>${E(s.artist)}</small><small data-st="${s.id}">${off.status(s.id)}</small></span><div class="mc-act">${b('play','▶',s.id)}<details class="mc-menu"><summary aria-label="Menu lagu">⋮</summary><div>${b('next','Putar berikutnya',s.id)}${b('add','Tambah ke antrean',s.id)}${b('fav',my.fav.includes(s.id)?'Hapus dari favorit':'Tambah ke favorit',s.id)}<button type="button" class="btn ghost sm" data-plx="${s.id}">Tambah ke playlist</button>${b('info','Detail',s.id)}${dl(s)}</div></details></div></li>`).join('');
+const more=l=>l.length>shown?b('more','Muat lagi ('+(l.length-shown)+' lagi)'):'';
+function list(){const l=match(),u=box.querySelector('ul');if(!u)return;u.innerHTML=rowsHtml(l);box.querySelector('[data-a=more]')?.remove();u.insertAdjacentHTML('afterend',more(l))}
+P.pubFind=v=>{q=v;shown=100;list()};
+document.addEventListener('hlh:offline',()=>{for(const e of box.querySelectorAll('[data-st]')){const t=off.status(e.dataset.st);if(e.textContent!==t){e.textContent=t;const m=e.closest('li').querySelector('[data-a=dl]');if(m&&/✓|^$|gagal/.test(t))m.parentNode.querySelectorAll('[data-a=dl],[data-a=rm]').forEach((x,k)=>k?x.remove():x.outerHTML=dl({id:e.dataset.st}))}}});
+
 const b=(a,t,id='',on=false)=>`<button type="button" class="btn ghost sm" data-a="${a}" data-id="${E(id)}" aria-pressed="${on}">${t}</button>`;
 function draw(){const l=match();
- box.innerHTML=`<div class="mc-head">${l[0]?.cover_path?`<img src="${url(l[0].cover_path)}" alt="">`:'<i>🌸</i>'}<div><h3>${E(hd.t)}</h3><p>${E(hd.d)}, ${l.length} lagu</p><div class="mrow">${l.length?b('play','▶ Putar semua',l[0].id)+b('all','+ Antrean semua'):''}${b('edit','✏️ Edit')}<a class="btn ghost sm" href="admin-music.html">+ Tambah lagu (admin)</a></div></div></div>`+`${recs()}<div data-qslot></div><p role="status">${note||(l.length?'':'Belum ada lagu yang cocok ♡')}</p><ul>`+
- l.map(s=>`<li class="ms-row">${s.cover_path?`<img class="mc-cv" src="${url(s.cover_path)}" alt="">`:'<i class="mc-cv">🎵</i>'}<span><b>${E(s.title)}</b><small>${E(s.artist)}</small></span><div class="mc-act">${b('play','▶',s.id)}${b('fav',my.fav.includes(s.id)?'❤️':'🤍',s.id)}${b('add','＋ Antrean',s.id)}<details class="mc-menu"><summary aria-label="Menu lagu">⋮</summary><div>${b('next','Putar berikutnya',s.id)}${b('info','Detail',s.id)}<button type="button" class="btn ghost sm" data-plx="${s.id}">Tambah ke playlist</button></div></details></div></li>`).join('')+'</ul>'}
+ box.innerHTML=`<div class="mc-head">${l[0]?.cover_path?`<img src="${url(l[0].cover_path)}" alt="">`:'<i>🌸</i>'}<div><h3>${E(hd.t)}</h3><p>${E(hd.d)}, ${l.length} lagu</p><div class="mrow">${l.length?b('play','▶ Putar semua',l[0].id)+b('all','+ Antrean semua'):''}${b('edit','✏️ Edit')}<a class="btn ghost sm" href="admin-music.html">+ Tambah lagu (admin)</a></div></div></div>`+`${recs()}<div data-qslot></div><p role="status">${note||(l.length?'':'Belum ada lagu yang cocok ♡')}</p><ul>`+rowsHtml(l)+'</ul>'+more(l)}
 const recs=()=>{const liked=songs.filter(s=>my.fav.includes(s.id)).flatMap(ids),score=s=>ids(s).filter(t=>liked.includes(t)).length,rows=P.src.publik?.()||[],fav=sel.has('fav');
  const r=songs.filter(s=>my.fav.includes(s.id)===fav&&P.match(rows.find(x=>x.key==='p'+s.id),sel)).sort((a,z)=>score(z)-score(a)||String(z.created_at).localeCompare(String(a.created_at))).slice(0,3);
  return`<p class="mc-rec-h" role="heading" aria-level="4">✨ Rekomendasi untukmu</p>${P.chips(rows,sel,[['fav','❤️ Favorit']])}${r.length?`<div class="mrow mc-rec">${r.map(s=>b('rec','▶ '+E(s.title),s.id)).join('')}</div>`:'<p>Belum ada rekomendasi untuk filter ini ♡</p>'}`};
@@ -24,6 +31,9 @@ box.addEventListener('toggle',e=>{const k=e.target.dataset?.acc;if(k)open[k]=e.t
 box.addEventListener('click',e=>{const c=e.target.closest('[data-f]');if(!c)return;const x=c.parentNode.scrollLeft;P.pick(sel,c.dataset.f);draw();box.querySelector('.hlh-chips').scrollLeft=x});
 box.onclick=e=>{const el=e.target.closest('[data-a]');if(!el)return;const{a,id}=el.dataset,cur=view.slice(2);
  if(a==='tag'){const t=tags.find(x=>x.id===id);const n=toggle(pick[t.kind]||[],id);if(n.length)pick[t.kind]=n;else delete pick[t.kind]}
+ if(a==='more'){shown+=100;return list()}
+ if(a==='rm')return off.remove(id);
+ if(a==='dl'){const s=songs.find(x=>x.id===id);return off.download(id,url(s.audio_path),s.title+' - '+s.artist+(s.audio_path.match(/\.\w+$/)?.[0]||'.mp3'))}
  if(a==='rec')return P.play('Rekomendasi',[item(songs.find(x=>x.id===id))],0);
  if(a==='apply'){for(const k in open)open[k]=false;draw();return box.querySelector('ul')?.scrollIntoView({block:'center'})}
  if(a==='reset'){pick={};view='all';for(const k in open)open[k]=false}
@@ -42,7 +52,12 @@ P.tagNames=k=>tags.filter(t=>t.kind==={cats:'category',moods:'mood',acts:'activi
 draw();
 const item=s=>({sid:s.id,judul:s.title,penyanyi:s.artist,audio:url(s.audio_path),cover:s.cover_path&&url(s.cover_path)});
 let seq=0;
-const load=()=>{const n=++seq;return Promise.all([get('music_tags?select=*&order=name'),get('music_songs?select=*,music_song_tags(tag_id)&published=is.true&order=title')]).then(([t,s])=>{if(n!==seq)return;tags=t;songs=s;note=''}).catch(()=>{if(n===seq)note='Perpustakaan bersama belum bisa dimuat.'}).finally(()=>{if(n===seq)draw()})};
+/* Ambil semua baris bertahap: Supabase membatasi jumlah baris per permintaan. */
+const every=async first=>{const o=[];let p;do{p=await get('music_songs?select=*,music_song_tags(tag_id)&published=is.true&order=title,id&limit=1000&offset='+o.length);o.push(...p);if(p.length&&o.length===p.length)await first(p)}while(p.length);return o};
+const load=()=>{const n=++seq;let done=false;const T=get('music_tags?select=*&order=name');T.catch(()=>{});
+ if(!songs.length)off.load().then(c=>{if(c&&!done&&n===seq&&!songs.length){tags=c.t;songs=c.s;note='';draw()}}).catch(()=>{});
+ const first=async p=>{const t=await T;if(n===seq&&!songs.length){tags=t;songs=p.slice();note='Memuat lagu lainnya...';draw()}};
+ return Promise.all([T,every(first)]).then(([t,s])=>{if(n!==seq)return;tags=t;songs=s;note='';off.save({t,s})}).catch(async()=>{const c=await off.load().catch(()=>null);if(n!==seq)return;if(c){tags=c.t;songs=c.s;note='Sedang offline: hanya lagu yang sudah diunduh bisa diputar.'}else note='Perpustakaan bersama belum bisa dimuat.'}).finally(()=>{done=true;if(n===seq)draw()})};
 P.src.publik=()=>songs.map(s=>{const of=k=>tags.filter(t=>t.kind===k&&ids(s).includes(t.id)).map(t=>t.name);return{key:'p'+s.id,title:s.title,artist:s.artist,cover:s.cover_path&&url(s.cover_path),cats:of('category'),moods:of('mood'),acts:of('activity'),from:'Musik Publik',added:Date.parse(s.created_at)||0,fav:my.fav.includes(s.id),track:item(s),toggle:()=>{my.fav=toggle(my.fav,s.id);keep();draw()}}});
 P.lists=()=>my.lists;P.setList=(n,a)=>{if(a)my.lists[n]=a;else delete my.lists[n];keep();draw()};
 P.reload=load;P.sharedError=()=>note;load();

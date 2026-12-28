@@ -19,7 +19,7 @@ function drawTags(sel=[]){$('tags').innerHTML=Object.entries(KIND).map(([k,v])=>
 const checked=()=>[...$('tags').querySelectorAll(':checked')].map(x=>x.value);
 async function load(){
  if(!await api('/rest/v1/rpc/is_admin','POST',{})){show(false);return say('Akun ini bukan admin.')}
- [tags,songs]=await Promise.all([api('/rest/v1/music_tags?select=*&order=name'),api('/rest/v1/music_songs?select=*,music_song_tags(tag_id)&order=created_at.desc')]);
+ [tags,songs]=await Promise.all([api('/rest/v1/music_tags?select=*&order=name'),(async()=>{const o=[];let p;do{p=await api('/rest/v1/music_songs?select=*,music_song_tags(tag_id)&order=created_at.desc,id&limit=1000&offset='+o.length);o.push(...p)}while(p.length);return o})()]);
  show(true);drawTags(checked());
  $('list').innerHTML=songs.map(s=>`<li><b>${E(s.title)}</b> · ${E(s.artist)} (${s.published?'terbit':'draf'})<br><button data-a="edit" data-id="${s.id}">Edit</button> <button data-a="del" data-id="${s.id}">Hapus</button></li>`).join('')||'<li>Belum ada lagu.</li>'}
 function reset(){edit=null;ok=false;F.reset();drawTags();$('prev').hidden=true;$('prev').removeAttribute('src');$('judul').textContent='Add Local Song'}
