@@ -23,7 +23,8 @@ function paint(){const r=row(),on=$('#mPlay').textContent.includes('⏸');for(co
 fm.textContent=r?.fav?'❤️':'🤍';ff.textContent=fm.textContent+' Favorit';mini.style.setProperty('--p',$('#mSeek').value);
 for(const b of document.querySelectorAll('[data-a=play][data-id]')){const t=on&&cur()&&b.dataset.id===String(id(cur()))?'⏸':'▶';if(b.textContent.length<3&&b.textContent!==t)b.textContent=t}}
 setInterval(paint,500);
-let q='';const pub=$('[data-pub]'),s=document.createElement('input');s.type='search';s.className='ms-q';s.placeholder='Cari musik publik';s.setAttribute('aria-label',s.placeholder);pub.before(s);
+let q='';const pub=$('[data-pub]'),s=document.createElement('input');s.type='search';s.className='ms-q';s.placeholder='Cari musik publik';s.setAttribute('aria-label',s.placeholder);
+const place=()=>{const t=pub.querySelector('[data-qslot]');if(t&&s.parentNode!==t)t.append(s)};
 const find=()=>{for(const li of pub.querySelectorAll('li.ms-row'))li.hidden=!li.querySelector('span').textContent.toLowerCase().includes(q)};
-s.oninput=()=>{q=s.value.toLowerCase().trim();find()};new MutationObserver(find).observe(pub,{childList:true,subtree:true});
+s.oninput=()=>{q=s.value.toLowerCase().trim();find()};place();new MutationObserver(()=>{place();find()}).observe(pub,{childList:true,subtree:true});
 })();

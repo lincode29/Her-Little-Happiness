@@ -129,3 +129,6 @@ body:has(>.ms-tabs:not([hidden])):has(.ms-mini:not([hidden])) #top{bottom:calc(1
 .hlh-dlg::backdrop{background:rgba(20,8,28,.55)}.hlh-dlg [type=text]{width:100%}
 .hlh-toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-90px);opacity:0;z-index:300;background:#2a2a2e;color:#fff;padding:10px 18px;border-radius:99px;transition:.25s;pointer-events:none}.hlh-toast.on{transform:translate(-50%,0);opacity:1}
 .mc-top{background:var(--card);padding:6px;border-radius:99px;box-shadow:var(--sh)}.hlh-dlg{position:fixed;inset:0;margin:auto;height:fit-content}
+#music .mc-rec-h{font-weight:700;margin:20px 0 10px;text-align:left}
+#music .mc-rec{justify-content:flex-start}
+#music [data-qslot] .ms-q{display:block;width:100%;margin:20px 0 8px}
