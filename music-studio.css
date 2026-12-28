@@ -124,7 +124,7 @@ body:has(>.ms-tabs:not([hidden])):has(.ms-mini:not([hidden])) #top{bottom:calc(1
 .hlh-chips [aria-pressed=true],.hlh-chips label:has(:checked),.mc-top [aria-pressed=true],#music .mc-f [aria-pressed=true],#music .mx [data-tabs] [aria-pressed=true]{background:#1ed760;color:#0b2012;font-weight:700}
 .hlh-chips label{display:inline-flex;align-items:center;gap:6px;width:auto;margin:0}.hlh-chips label input{width:auto;margin:0}
 #music .mx [data-tabs]{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}#music .mx [data-tabs]::after{content:none}
-.mc-top{position:sticky;z-index:20;margin-bottom:12px}.mc-top button{flex:1 0 90px}
+.mc-top{position:static;margin-bottom:12px}.mc-top button{flex:1 0 90px}
 .hlh-dlg{width:min(92vw,420px);max-height:85vh;border:0;border-radius:20px;padding:18px;background:var(--card);color:var(--ink);box-shadow:var(--sh)}
 .hlh-dlg::backdrop{background:rgba(20,8,28,.55)}.hlh-dlg [type=text]{width:100%}
 .hlh-toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-90px);opacity:0;z-index:300;background:#2a2a2e;color:#fff;padding:10px 18px;border-radius:99px;transition:.25s;pointer-events:none}.hlh-toast.on{transform:translate(-50%,0);opacity:1}
@@ -132,3 +132,16 @@ body:has(>.ms-tabs:not([hidden])):has(.ms-mini:not([hidden])) #top{bottom:calc(1
 #music .mc-rec-h{font-weight:700;margin:20px 0 10px;text-align:left}
 #music .mc-rec{justify-content:flex-start}
 #music [data-qslot] .ms-q{display:block;width:100%;margin:20px 0 8px}
+
+/* Menu ⋮ mini player */
+.ms-mini .btn.on{color:#ff8fc8}
+.ms-menu{position:fixed;z-index:60;width:min(260px,calc(100vw - 16px));overflow-y:auto;padding:6px;background:#2b1536;color:#fbeaf6;border:1px solid #553264;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+.ms-menu[hidden]{display:none}
+.ms-menu button,.ms-menu input{box-sizing:border-box;width:100%;min-height:44px;border:0;border-radius:10px;padding:0 12px;font:inherit;color:inherit}
+.ms-menu button{display:block;background:transparent;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.ms-menu button:hover,.ms-menu button:focus-visible{background:#46245a}
+.ms-menu [aria-pressed=true]{color:#ff8fc8;font-weight:700}
+.ms-menu button:disabled{opacity:.45;cursor:default}
+.ms-menu input{margin:6px 0;background:#fff;color:#2b1536}
+.ms-menu p{margin:8px 12px}
+@media(max-width:380px){.ms-mini{padding:8px}.ms-mini .btn{min-width:36px;padding:0 4px}}

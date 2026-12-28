@@ -61,3 +61,8 @@ Still missing from the full brief (main items): multi-file upload, upload progre
 
 Tested at 360px and 1280px in headless Chromium: the features above except the 50 MB limit. ID3 reading was checked with one generated MP3 and the filename fallback.
 Still outside this work: album/genre/year metadata, embedded cover art, admin page changes, Supabase security audit, full-site regression, real-device testing.
+
+## Mini player dan navigasi Koleksi
+- Mini player: ⏮, ⏯, ⏭, ⋮ (Favorit, Acak, Ulangi, Tambah ke Playlist).
+- Bar Semua/Favorit/Playlist tidak sticky lagi.
+- Cache sw.js naik ke hlh-v8.

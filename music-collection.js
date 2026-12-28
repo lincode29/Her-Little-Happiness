@@ -46,8 +46,7 @@ const main=view(box,'Semua'),mine=view(document.createElement('div'),'Playlist')
 const mark=n=>{for(const b of bar.children)b.setAttribute('aria-pressed',b.dataset.t===n)};
 const hist=document.createElement('div');hist.className='card';hist.id='mHist';$('.ms-now').append(hist);
 const drawH=()=>{const a=rows().filter(r=>r.at).sort(SORT.last[1]).slice(0,5);hist.innerHTML='<h3>Terakhir diputar</h3>'+(a.map((r,i)=>`<div class="qrow" data-id="${E(rid(r))}"><span>${E(r.title)}, ${E(r.artist)}</span><button type="button" data-i="${i}" aria-label="Putar lagi">▶</button></div>`).join('')||'<p>Belum ada riwayat.</p>');hist.onclick=e=>{const b=e.target.closest('button');if(b)P.play('Terakhir diputar',a.map(r=>({...r.track})),+b.dataset.i)}};
-const stick=()=>bar.style.top=($('#gbar')?.offsetHeight?$('#gbar').getBoundingClientRect().bottom:0)+'px';
-bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;P.showTab(6);mark(t);main.set(t);stick();b.scrollIntoView({block:'nearest',inline:'nearest'});P.reload?.().then(main.render)};
+bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;P.showTab(6);mark(t);main.set(t);b.scrollIntoView({block:'nearest',inline:'nearest'});P.reload?.().then(main.render)};
 P.onTab=k=>{if(k!==6)mark('');if(k===0)drawH()};
 const mount=()=>{const h=$('.mx [data-plm]');if(h&&!h.firstChild){h.append(mine.box);mine.render()}};
 const refresh=pub=>{drawH();mount();if(pub&&mine.box.isConnected)mine.render();if(box.closest('.ms-p').hidden)return;const f=document.activeElement;f?.type!=='search'&&main.render()};
