@@ -74,3 +74,36 @@ body:has(.ms-mini:not([hidden])){padding-bottom:150px}
 #music [data-pub] ul,#music .mx ul{list-style:none;padding:0}
 @media(max-width:480px){.mc-head{flex-direction:column;align-items:flex-start}}
 #music .ms-row{flex-wrap:wrap}#music .ms-row>span{flex:1 1 0}#music .mc-menu[open]{flex-basis:100%}#music .mc-menu[open] summary{margin-left:auto}#music .mc-menu[open] div{grid-template-columns:1fr 1fr;gap:6px}
+
+.ms-tabs,.ms-mini,.mx-full{--card:#2b1536;--ink:#fbeaf6;--line:#553264}
+body>.ms-tabs{position:fixed;inset:auto 0 0;z-index:46;margin:0;flex-wrap:nowrap;justify-content:center;background:var(--card);padding-bottom:env(safe-area-inset-bottom,0px)}
+body>.ms-tabs[hidden]{display:none}body>.ms-tabs button{flex:1;max-width:200px;min-height:56px;color:var(--ink)}
+.ms-mini{background:var(--card);color:var(--ink);z-index:46;gap:6px;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}
+.ms-mini .btn{min-width:40px;min-height:40px;margin:0;padding:0 8px;color:var(--ink)}
+.ms-mini::after{content:'';position:absolute;left:12px;bottom:2px;height:2px;width:calc(var(--p,0)*(100% - 24px)/100);background:#ff8fc8}
+body:has(>.ms-tabs:not([hidden])) .ms-mini{bottom:calc(64px + env(safe-area-inset-bottom,0px))!important}
+body:has(>.ms-tabs:not([hidden])){padding-bottom:200px}
+#gbar #back{position:fixed;left:12px;right:auto;top:auto;bottom:16px;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:rgba(43,21,54,.65);color:#fff;border:1px solid rgba(255,255,255,.35);z-index:47}
+#gbar #back:hover{background:rgba(43,21,54,.85)}#gbar #back:active{transform:scale(.93)}
+body:has(.ms-mini:not([hidden])) #gbar #back{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+body:has(>.ms-tabs:not([hidden])) #gbar #back{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+body:has(>.ms-tabs:not([hidden])):has(.ms-mini:not([hidden])) #gbar #back{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+.mx-full{position:fixed;inset:0;z-index:200;overflow:auto;padding:12px;background:#1d0d26;color:var(--ink)}
+.mx-full>*{max-width:600px;margin-inline:auto}.mx-full .btn.ghost{color:var(--ink)}
+.mx-full .mc-max,.mc-min{display:none}.mx-full .mc-min{display:inline-block}
+.mc-tools,.mc-act{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.mc-act{flex-basis:100%;justify-content:flex-end}
+.mx [data-tabs]{display:flex;flex-wrap:wrap;gap:8px}.mx [data-tabs]::after{content:'';order:1;flex-basis:100%}.mx [data-tabs] button{order:2}
+#music .mx [data-tabs] :is([data-id=lib],[data-id=fav],[data-id=pl]){order:0;flex:1;min-width:80px;max-width:120px;border:0;border-radius:99px;background:#2b1536;color:#fbeaf6}
+#music .mx [data-tabs] :is([data-id=lib],[data-id=fav],[data-id=pl])[aria-pressed=true]{background:#1ed760;color:#10200f;font-weight:700}
+.mc-f{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.mc-f button{flex:none;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.mc-f button::before{content:'● ';color:hsl(var(--h) 65% 55%)}.mc-f [aria-pressed=true]{background:var(--pink);font-weight:700}
+body:has(.ms-mini:not([hidden])) #top{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+body:has(>.ms-tabs:not([hidden])) #top{bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
+body:has(>.ms-tabs:not([hidden])):has(.ms-mini:not([hidden])) #top{bottom:calc(140px + env(safe-area-inset-bottom,0px))!important}
+.ms-mini img[hidden]+span::before{content:'🎵  '}
+.mc-f button::before,.mc-f button[data-ic]::before{content:attr(data-ic) ' ';color:hsl(var(--h,320) 65% 55%)}
+.mc-f button,.mx [data-tabs] button,.ms-mini .btn,.mc-tools .btn{transition:background-color .2s,color .2s,transform .1s}
+.mc-f button:active,.ms-mini .btn:active,.mc-tools .btn:active{transform:scale(.95)}
+.mx-full{animation:mc-in .25s ease}@keyframes mc-in{from{opacity:0;transform:translateY(24px)}}
+@media(prefers-reduced-motion:reduce){.mx-full{animation:none}.mc-f button,.mx [data-tabs] button,.ms-mini .btn,.mc-tools .btn{transition:none}}
