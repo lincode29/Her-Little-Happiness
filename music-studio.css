@@ -147,3 +147,7 @@ body:has(#music:not([hidden])) .nav{background:var(--bg);backdrop-filter:none}
 .ms-mini .ms-pp{display:inline-grid;place-items:center}
 @media(hover:hover){.ms-mini .btn:hover{filter:brightness(1.15)}}
 .mc-top{margin:0 0 12px}
+/* Tab koleksi menempel di bawah header; latar hanya muncul saat menempel */
+.mc-top{position:sticky;z-index:40}
+.mc-top.stuck{background:var(--bg);box-shadow:0 0 0 6px var(--bg)}
+.ms-p:has(>#mCol){min-height:calc(100vh - 360px)}

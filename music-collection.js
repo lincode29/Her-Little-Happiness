@@ -52,4 +52,12 @@ const mount=()=>{const h=$('.mx [data-plm]');if(h&&!h.firstChild){h.append(mine.
 const refresh=pub=>{drawH();mount();if(pub&&mine.box.isConnected)mine.render();if(box.closest('.ms-p').hidden)return;const f=document.activeElement;f?.type!=='search'&&main.render()};
 for(const q of['[data-pub]','.mx']){const t=$(q);if(t)new MutationObserver(()=>refresh(q==='[data-pub]')).observe(t,{childList:true,subtree:true})}
 drawH();
+/* Sticky tepat di bawah header: jaraknya dihitung dari tinggi header sebenarnya. */
+const head=$('.nav'),gbar=$('#gbar');let top=0;
+const stick=()=>bar.classList.toggle('stuck',scrollY>0&&!!bar.offsetParent&&bar.getBoundingClientRect().top<=top+1);
+const measure=()=>{const g=gbar.hidden?0:(parseFloat(getComputedStyle(gbar).top)||0)+gbar.offsetHeight;top=Math.max(head.offsetHeight,g)+6;bar.style.top=top+'px';stick()};
+const ro=new ResizeObserver(measure);ro.observe(head);ro.observe(gbar);
+addEventListener('scroll',stick,{passive:true});addEventListener('resize',measure);measure();
+/* Ganti tab saat menempel: isi baru mulai tepat di bawah tab. */
+bar.addEventListener('click',e=>{if(!e.target.closest('button')||!bar.classList.contains('stuck'))return;const y=scrollY+box.closest('.ms-p').getBoundingClientRect().top-top-bar.offsetHeight-12;if(y<scrollY)scrollTo({top:y,behavior:'instant'})});
 })();

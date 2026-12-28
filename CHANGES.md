@@ -71,3 +71,4 @@ Still outside this work: album/genre/year metadata, embedded cover art, admin pa
 - Tombol mini player mengikuti status audio asli (ikon Putar/Jeda).
 - Header Music Corner dibuat solid agar tab koleksi tertutup saat digulir. Cache hlh-v9.
 - Tab Semua/Favorit/Playlist memakai gaya chip Pustaka. Cache hlh-v10.
+- Tab Semua/Favorit/Playlist kini sticky di bawah header (menggantikan perilaku gulir di belakang header). Cache hlh-v11.
