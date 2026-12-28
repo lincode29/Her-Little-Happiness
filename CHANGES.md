@@ -70,3 +70,4 @@ Still outside this work: album/genre/year metadata, embedded cover art, admin pa
 ## Sinkron Putar/Jeda
 - Tombol mini player mengikuti status audio asli (ikon Putar/Jeda).
 - Header Music Corner dibuat solid agar tab koleksi tertutup saat digulir. Cache hlh-v9.
+- Tab Semua/Favorit/Playlist memakai gaya chip Pustaka. Cache hlh-v10.
