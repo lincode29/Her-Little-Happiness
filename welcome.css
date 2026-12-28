@@ -73,3 +73,11 @@
 #back:active{transform:scale(.93)}
 #toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 footer{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+/* ===== Foto beranda: latar di belakang, foto utama di dalam bingkai ===== */
+.h-scene{position:relative;display:flex;justify-content:center;width:min(100%,440px);isolation:isolate}
+.h-scene.has-bg{padding-top:44px}
+.h-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;border-radius:30px;z-index:0}
+.h-scene .h-arch{z-index:1;flex:none}
+.h-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 25%;border-radius:999px 999px 20px 20px}
+.h-arch::before,.h-tangkai{z-index:1;pointer-events:none}.h-bunga{z-index:2}
+.h-arch.has-foto .h-mono{display:none}

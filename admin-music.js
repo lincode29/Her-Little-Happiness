@@ -57,5 +57,23 @@ $('panel').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
 F.onsubmit=e=>{e.preventDefault();run(save)};
 $('login').onsubmit=e=>{e.preventDefault();run(async()=>{const v=e.target.elements;token=null;const d=await api('/auth/v1/token?grant_type=password','POST',{email:v.email.value,password:v.pass.value});token=d.access_token;sessionStorage.setItem('hlh_admin',token);v.pass.value='';await load()})};
 $('logout').onclick=()=>{token=null;sessionStorage.removeItem('hlh_admin');show(false);say('Sudah keluar.')};
+/* Foto beranda: dua slot terpisah di bucket yang sama (hero/main, hero/bg). */
+const HERO={main:'Foto utama, di dalam bingkai',bg:'Foto latar, di belakang bingkai'};
+$('hero').innerHTML=Object.entries(HERO).map(([k,t])=>`<fieldset data-h="${k}"><legend>${t}</legend><img class="hp ${k}" alt="Pratinjau ${t}" hidden><p role="status"></p><input type="file" accept="image/jpeg,image/png,image/webp" aria-label="${t}"><button type="button" data-ha="save" disabled>Simpan</button> <button type="button" data-ha="del">Hapus</button></fieldset>`).join('');
+const slot=k=>{const f=$('hero').querySelector(`[data-h="${k}"]`);return{f,img:f.querySelector('img'),p:f.querySelector('p'),in:f.querySelector('input'),save:f.querySelector('[data-ha=save]')}};
+const current=k=>{const s=slot(k);s.img.onload=()=>{s.img.hidden=false;s.p.textContent='Terpasang di beranda.'};s.img.onerror=()=>{s.img.hidden=true;s.p.textContent='Belum ada foto.'};s.img.src=C.url+'/storage/v1/object/public/music/hero/'+k+'?v='+Date.now()};
+const shrink=async file=>{const b=await createImageBitmap(file),r=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*r);c.height=Math.round(b.height*r);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return new Promise((ok,no)=>c.toBlob(v=>v?ok(v):no(new Error('Foto tidak bisa diproses.')),'image/jpeg',.85))};
+const obj=k=>C.url+'/storage/v1/object/music/hero/'+k;
+const send=(k,blob,upsert)=>fetch(obj(k),{method:'POST',headers:{...head(),'Content-Type':'image/jpeg',...(upsert&&{'x-upsert':'true'})},body:blob});
+$('hero').onchange=e=>{const k=e.target.closest('[data-h]').dataset.h,s=slot(k),file=e.target.files[0];if(!file)return;s.img.onload=()=>{s.img.hidden=false;s.p.textContent='Pratinjau, belum disimpan.';s.save.disabled=false};s.img.onerror=()=>{s.img.hidden=true;s.p.textContent='Berkas ini bukan foto yang bisa dibuka.';s.save.disabled=true};s.img.src=URL.createObjectURL(file)};
+$('hero').onclick=e=>{const b=e.target.closest('[data-ha]');if(!b)return;const k=b.closest('[data-h]').dataset.h,s=slot(k);run(async()=>{
+ if(b.dataset.ha==='del'){if(!confirm('Hapus '+HERO[k].toLowerCase()+'?'))return;const r=await fetch(obj(k),{method:'DELETE',headers:head()});if(!r.ok)throw new Error('Gagal menghapus foto ('+r.status+').');s.in.value='';s.save.disabled=true;current(k);return say('Foto dihapus.')}
+ s.save.disabled=true;s.p.textContent='Menyimpan...';
+ try{const blob=await shrink(s.in.files[0]);let r=await send(k,blob,true);
+  if(!r.ok){await fetch(obj(k),{method:'DELETE',headers:head()});r=await send(k,blob)}
+  if(!r.ok)throw new Error((await r.json().catch(()=>({}))).message||'Upload ditolak ('+r.status+').');
+  s.in.value='';current(k);say('Foto tersimpan.')}
+ catch(x){s.p.textContent='Gagal: '+x.message;s.save.disabled=false;throw x}})};
+for(const k in HERO)current(k);
 if(token)run(load);
 })();
