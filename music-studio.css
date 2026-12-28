@@ -154,3 +154,5 @@ body:has(#music:not([hidden])) .nav{background:var(--bg);backdrop-filter:none}
 li.ms-row,#mList .qrow{content-visibility:auto;contain-intrinsic-size:auto 64px}
 li.ms-row:has(details[open]){content-visibility:visible}
 .hlh-toast{position:fixed;left:12px;right:12px;bottom:150px;z-index:300;max-width:420px;margin:auto;padding:10px 14px;border-radius:14px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:var(--sh)}
+#mList .qrow,#mHist .qrow{flex-wrap:wrap}.qrow>.mc-menu[open]{flex-basis:100%;min-width:0}
+#mOff ul{padding:0}
