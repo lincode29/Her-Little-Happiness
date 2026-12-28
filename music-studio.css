@@ -117,3 +117,15 @@ body:has(>.ms-tabs:not([hidden])):has(.ms-mini:not([hidden])) #top{bottom:calc(1
 .acc[open]::details-content{height:auto}
 .mc-n{background:var(--pink);border-radius:99px;padding:0 8px;font-size:12px}
 #music .acc [aria-pressed=true]{background:var(--pink);font-weight:700}body>.ms-tabs button{white-space:nowrap;padding:0 4px}
+
+.hlh-chips,.mc-top,.mc-f{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:4px 0;max-width:100%}
+@media(hover:hover){.hlh-chips,.mc-f{scrollbar-width:thin}}
+.hlh-chips>*,.mc-top button,#music .mc-f button,#music .mx [data-tabs] button{flex:0 0 auto;min-height:40px;padding:0 16px;border:0;border-radius:99px;background:#2a2a2e;color:#f1f1f1;font:inherit;font-size:14px;cursor:pointer;transition:background-color .2s,color .2s}
+.hlh-chips [aria-pressed=true],.hlh-chips label:has(:checked),.mc-top [aria-pressed=true],#music .mc-f [aria-pressed=true],#music .mx [data-tabs] [aria-pressed=true]{background:#1ed760;color:#0b2012;font-weight:700}
+.hlh-chips label{display:inline-flex;align-items:center;gap:6px;width:auto;margin:0}.hlh-chips label input{width:auto;margin:0}
+#music .mx [data-tabs]{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}#music .mx [data-tabs]::after{content:none}
+.mc-top{position:sticky;z-index:20;margin-bottom:12px}.mc-top button{flex:1 0 90px}
+.hlh-dlg{width:min(92vw,420px);max-height:85vh;border:0;border-radius:20px;padding:18px;background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.hlh-dlg::backdrop{background:rgba(20,8,28,.55)}.hlh-dlg [type=text]{width:100%}
+.hlh-toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-90px);opacity:0;z-index:300;background:#2a2a2e;color:#fff;padding:10px 18px;border-radius:99px;transition:.25s;pointer-events:none}.hlh-toast.on{transform:translate(-50%,0);opacity:1}
+.mc-top{background:var(--card);padding:6px;border-radius:99px;box-shadow:var(--sh)}.hlh-dlg{position:fixed;inset:0;margin:auto;height:fit-content}

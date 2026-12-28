@@ -2,7 +2,7 @@
 (()=>{
 const P=window.HLHM,player=document.querySelector('#music .card');
 if(!P||!player)return;
-const TABS={lib:'Perpustakaanku',cat:'Kategoriku',fav:'Favorit',fcat:'Kategori Favorit',sug:'Saran Lagu'};
+const TABS={lib:'Perpustakaanku',cat:'Kategoriku',fav:'Favorit',fcat:'Kategori Favorit',pl:'Playlist',sug:'Saran Lagu'};
 const HOSTS=['youtube.com','youtu.be','spotify.com','spotify.link','music.apple.com','soundcloud.com','deezer.com','joox.com','tidal.com','bandcamp.com'];
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -43,7 +43,7 @@ const isCat=()=>tab==='cat'||tab==='fcat';
 const view=()=>songs.filter(s=>(tab==='lib'||(tab==='fav'?s.fav:s[key()].includes(cur)))&&low(s.judul+' '+s.penyanyi).includes(low(q)));
 const btn=(a,t,id='',label='')=>`<button type="button" class="btn ghost sm" data-a="${a}" data-id="${E(id)}"${label?` aria-label="${label}" title="${label}"`:''}>${t}</button>`;
 const chk=(c,on)=>`<label class="chk"><input type="checkbox" name="kat" value="${E(c.id)}"${on?' checked':''}> ${E(c.nama)}</label>`;
-const rows=()=>view().map(s=>`<li class="ms-row">${s.cover?`<img class="mc-cv" src="${s.cover}" alt="">`:'<i class="mc-cv">🎵</i>'}<span><b>${E(s.judul)}</b><small>${E(s.penyanyi)}</small></span><div class="mc-act">${btn('play','▶',s.id)}${btn('fav',s.fav?'❤️':'🤍',s.id)}${btn('add','＋ Antrean',s.id)}<details class="mc-menu"><summary aria-label="Menu lagu">⋮</summary><div>${btn('next','Putar berikutnya',s.id)}${btn('edit','Edit',s.id)}${isCat()?btn('out','Keluarkan dari kategori',s.id):''}${btn('del','Hapus lagu',s.id)}</div></details></div></li>`).join('')||`<li>${q?'Tidak ada lagu yang cocok.':tab==='fav'?'Belum ada favorit ♡':'Belum ada lagu di sini ♡'}</li>`;
+const rows=()=>view().map(s=>`<li class="ms-row">${s.cover?`<img class="mc-cv" src="${s.cover}" alt="">`:'<i class="mc-cv">🎵</i>'}<span><b>${E(s.judul)}</b><small>${E(s.penyanyi)}</small></span><div class="mc-act">${btn('play','▶',s.id)}${btn('fav',s.fav?'❤️':'🤍',s.id)}${btn('add','＋ Antrean',s.id)}<details class="mc-menu"><summary aria-label="Menu lagu">⋮</summary><div>${btn('next','Putar berikutnya',s.id)}<button type="button" class="btn ghost sm" data-plx="${s.id}">Tambah ke playlist</button>${btn('edit','Edit',s.id)}${isCat()?btn('out','Keluarkan dari kategori',s.id):''}${btn('del','Hapus lagu',s.id)}</div></details></div></li>`).join('')||`<li>${q?'Tidak ada lagu yang cocok.':tab==='fav'?'Belum ada favorit ♡':'Belum ada lagu di sini ♡'}</li>`;
 const search=()=>`<input type="search" data-q placeholder="Cari judul atau penyanyi" aria-label="Cari lagu" value="${E(q)}"><ul data-list>${rows()}</ul>`;
 
 function songForm(){const s=edit||{judul:'',penyanyi:'',cats:[]};
@@ -52,7 +52,7 @@ function songForm(){const s=edit||{judul:'',penyanyi:'',cats:[]};
  <label>Judul lagu<input name="judul" required maxlength="100" value="${E(s.judul)}"></label>
  <label>Penyanyi<input name="penyanyi" required maxlength="100" value="${E(s.penyanyi)}"></label>
  <label>Gambar sampul (opsional)<input type="file" name="img" accept="image/*"></label>
- <fieldset><legend>Kategori</legend><span data-cats>${cats.filter(c=>c.kind==='c').map(c=>chk(c,s.cats.includes(c.id))).join('')}</span><input name="baru" maxlength="50" placeholder="Nama kategori baru" aria-label="Nama kategori baru">${btn('newcat','Buat kategori')}</fieldset>
+ <fieldset data-plf="${edit?.id||''}"></fieldset><fieldset><legend>Kategori</legend><span data-cats>${cats.filter(c=>c.kind==='c').map(c=>chk(c,s.cats.includes(c.id))).join('')}</span><input name="baru" maxlength="50" placeholder="Nama kategori baru" aria-label="Nama kategori baru">${btn('newcat','Buat kategori')}</fieldset>
  ${[['mood','Mood',P.moods],['act','Aktivitas',P.acts]].map(([n,label,list])=>`<fieldset><legend>${label}</legend>${list.map(v=>`<label class="chk"><input type="checkbox" name="${n}" value="${E(v)}"${s[n+'s']?.includes(v)?' checked':''}> ${E(v)}</label>`).join('')}</fieldset>`).join('')}
  <button class="btn sm">Simpan lagu</button> ${edit?btn('cancel','Batal'):''}</form></details>`}
 
@@ -69,7 +69,7 @@ const sugView=()=>`<form data-f="sug"><label>Judul lagu<input name="judul" requi
 
 function render(){
  $b('[data-tabs]').innerHTML=Object.entries(TABS).map(([k,v])=>`<button type="button" class="btn ghost sm" data-a="tab" data-id="${k}" aria-pressed="${k===tab}">${v}</button>`).join('');
- $b('[data-body]').innerHTML=tab==='pl'?'<button type="button" class="btn sm" data-v="new">+ Playlist baru</button><ul>'+(Object.entries(P.lists?.()||{}).map(([n,a])=>`<li class="ms-row"><i class="mc-cv">📁</i><span><b>${E(n)}</b><small>${a.length} lagu</small></span><button type="button" class="btn sm" data-v="play" data-n="${E(n)}">▶</button><button type="button" class="btn ghost sm" data-v="del" data-n="${E(n)}" aria-label="Hapus playlist">✕</button></li>`).join('')||'<li>Belum ada playlist ♡</li>')+'</ul>':tab==='sug'?sugView():isCat()?catView():(tab==='lib'?songForm():'')+search()}
+ $b('[data-body]').innerHTML=tab==='pl'?'<div data-plm></div>':tab==='sug'?sugView():isCat()?catView():(tab==='lib'?songForm():'')+search()}
 
 async function refresh(){
  const [a,b,c]=await Promise.all(['songs','cats','sug'].map(s=>read(s)));
@@ -105,7 +105,7 @@ async function submit(form){const v=form.elements,type=form.dataset.f;
  const old=songs.find(x=>x.id===id)||{fav:false,favCats:[]};
  const s={...old,dur:f?dur:old.dur,id,judul,penyanyi,img:img||old.img||null,cats:[...form.querySelectorAll('[name=kat]:checked')].map(x=>x.value),moods:[...form.querySelectorAll('[name=mood]:checked')].map(x=>x.value),acts:[...form.querySelectorAll('[name=act]:checked')].map(x=>x.value)};
  await write(f?[put(s),['files','put',{id,blob:f}]]:[put(s)]);
- if(img)drop(id);edit=null;await refresh();say('Lagu tersimpan ♡')}
+ if(img)drop(id);edit=null;await refresh();P.plSave?.(form,id);say('Lagu tersimpan ♡')}
 
 async function act(a,id){const s=songs.find(x=>x.id===id),c=cats.find(x=>x.id===id);
  if(a==='tab'){tab=id;q=cur='';edit=null;say('');return render()}
