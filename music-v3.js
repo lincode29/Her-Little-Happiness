@@ -49,7 +49,10 @@ icon(oq,'<path d="M3 6h13M3 12h13M3 18h8"/><path d="M20 9v8"/><circle cx="18" cy
 icon(pn,'<path d="M3 6h12M3 12h6M3 18h6"/><path d="M13 11l8 5-8 5z"/>','Putar berikutnya');
 const more=document.createElement('details');more.className='mc-menu';more.innerHTML='<summary class="btn ghost sm mc-ic" aria-label="Opsi lainnya">⋮</summary><div></div>';more.lastChild.append(aq,dt,pl);
 const play=$('#mPlay'),old=play.parentNode;play.textContent=P.playing()?'⏸\uFE0E':'▶\uFE0E';play.setAttribute('aria-label','Putar atau jeda');
-row.append(ff,oq,play,pn,more);old.before(row)}
+const prev=$('#mPrev'),next=$('#mNext'),dl=document.createElement('button');
+icon(prev,'<path d="M6 5v14M19 5l-10 7 10 7z"/>','Lagu sebelumnya');icon(next,'<path d="M18 5v14M5 5l10 7-10 7z"/>','Lagu berikutnya');
+dl.type='button';dl.id='mDl';dl.className=oq.className;dl.setAttribute('aria-label','Download');dl.title='Download';
+row.append(ff,prev,play,next,more);old.before(row);old.className='mc-acts mc-sub';old.replaceChildren(oq,dl,pn)}
 const x=btn('⌄ Perkecil','Perkecil pemutar',()=>full(false)),ex=btn('⤢ Perbesar','Perbesar pemutar',()=>full(true));x.classList.add('mc-min');ex.classList.add('mc-max');$('#mTitle').closest('.card').prepend(x,ex);
 addEventListener('hashchange',()=>full(false));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a=play][data-id]');if(b&&cur()&&b.dataset.id===String(id(cur()))){e.stopPropagation();$('#mPlay').click();setTimeout(paint,100)}},true);

@@ -9,7 +9,26 @@ const emit=()=>document.dispatchEvent(new Event('hlh:offline'));
 const toast=m=>{const d=document.createElement('div');d.className='hlh-toast';d.setAttribute('role','status');d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),4000)};
 const allowed=t=>{const u=new URL(t.audio,location.href);return u.origin===location.origin||u.protocol==='blob:'||u.href.startsWith(window.HLH_SUPABASE.url+'/storage/')};
 const check=b=>new Promise((ok,no)=>{const a=new Audio(),u=URL.createObjectURL(b),end=(f,v)=>{URL.revokeObjectURL(u);f(v)};a.onloadedmetadata=()=>end(ok,a.duration);a.onerror=()=>end(no,new Error('Berkas audio rusak atau formatnya tidak didukung.'));a.src=u});
-const save=(b,t,src='')=>{const a=document.createElement('a'),u=URL.createObjectURL(b),ext=src.match(/\.(mp3|m4a|wav|ogg|flac|aac)(?=$|\?)/i)?.[0]||'.'+({'audio/wav':'wav','audio/mp4':'m4a','audio/ogg':'ogg'}[b.type]||'mp3');a.href=u;a.download=(t.judul+' - '+t.penyanyi).replace(/[\\/:*?"<>|]+/g,'_')+ext;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+/* Sampul: ditanam ke MP3 (ID3); format lain disertai berkas gambar. */
+const u8=s=>Uint8Array.from(s,c=>c.charCodeAt(0)),ss=n=>[n>>21&127,n>>14&127,n>>7&127,n&127],be=n=>[n>>>24,n>>16&255,n>>8&255,n&255],syn=(d,p)=>d[p]<<21|d[p+1]<<14|d[p+2]<<7|d[p+3];
+const txt=s=>{const a=new Uint8Array(3+s.length*2);a.set([1,255,254]);for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a[3+i*2]=c&255;a[4+i*2]=c>>8}return a};
+async function tag(blob,info,img){
+ const d=new Uint8Array(await blob.arrayBuffer()),has=d[0]===73&&d[1]===68&&d[2]===51;
+ if(!has&&!(d[0]===255&&(d[1]&224)===224))return null;
+ let ver=3,start=0;const keep=[],seen=new Set;
+ if(has){ver=d[3];if(ver<3||ver>4||d[5])return null;start=10+syn(d,6);
+  for(let p=10;p+10<=start&&d[p];){const n=ver===4?syn(d,p+4):(d[p+4]<<24|d[p+5]<<16|d[p+6]<<8|d[p+7])>>>0,f=String.fromCharCode(...d.subarray(p,p+4));if(p+10+n>start)return null;if(!(f==='APIC'&&img)){keep.push(d.slice(p,p+10+n));seen.add(f)}p+=10+n}}
+ const frame=(f,body)=>keep.push(new Uint8Array([...u8(f),...(ver===4?ss:be)(body.length),0,0]),body);
+ for(const[f,v]of[['TIT2',info.title],['TPE1',info.artist],['TALB',info.album]])if(v&&!seen.has(f))frame(f,txt(v));
+ if(img){const pic=new Uint8Array(await img.arrayBuffer()),head=[0,...u8(img.type),0,3,0],body=new Uint8Array(head.length+pic.length);body.set(head);body.set(pic,head.length);frame('APIC',body)}
+ return new Blob([new Uint8Array([73,68,51,ver,0,0,...ss(keep.reduce((n,x)=>n+x.length,0))]),...keep,d.subarray(start)],{type:'audio/mpeg'})}
+const jpg=async img=>{if(/jpeg|png/.test(img.type))return img;const m=await createImageBitmap(img),c=Object.assign(document.createElement('canvas'),{width:m.width,height:m.height});c.getContext('2d').drawImage(m,0,0);return new Promise(ok=>c.toBlob(ok,'image/jpeg',.92))};
+const image=u=>u?fetch(u).then(r=>r.ok?r.blob():null).then(b=>b?.type.startsWith('image/')?b:null).catch(()=>null):null;
+const give=(b,name)=>{const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+const save=async(b,t,src='')=>{const m=await tx('meta','readonly',o=>o.get('i:'+key(t))).catch(()=>null),img=m?.cover||await image(t.cover),name=(t.judul+' - '+t.penyanyi).replace(/[\\/:*?"<>|]+/g,'_');
+ const out=await tag(b,{title:t.judul,artist:t.penyanyi,album:m?.album},img?await jpg(img).catch(()=>null):null).catch(()=>null);
+ give(out||b,name+(out?'.mp3':src.match(/\.(m4a|wav|ogg|flac|aac|mp3)(?=$|\?)/i)?.[0]||'.'+({'audio/wav':'wav','audio/mp4':'m4a','audio/ogg':'ogg'}[b.type]||'mp3')));
+ if(!out&&img)give(img,name+' - cover.'+img.type.split('/')[1].replace('jpeg','jpg').replace('svg+xml','svg'))};
 const get=k=>tx('files','readonly',o=>o.get(k));
 async function download(t){
  const k=key(t);if(busy[k])return;
@@ -26,7 +45,7 @@ async function download(t){
   if(!n||n<c.size)throw new Error('Unduhan tidak lengkap.');
   b=new Blob(parts,{type});const dur=await check(b);await tx('files','readwrite',o=>o.put(b,k));
   if((await get(k))?.size!==n)throw new Error('Berkas gagal disimpan.');
-  const cover=t.cover?await fetch(t.cover).then(x=>x.ok?x.blob():null).catch(()=>null):null,album=(await load())?.s?.find(s=>s.id===t.sid)?.album||'';
+  const cover=await image(t.cover),album=(await load())?.s?.find(s=>s.id===t.sid)?.album||'';
   await tx('meta','readwrite',o=>o.put({k,title:t.judul,artist:t.penyanyi,album,cover,dur,type,size:n,at:Date.now(),status:'downloaded',track:{sid:t.sid,id:t.id,judul:t.judul,penyanyi:t.penyanyi,audio:t.audio,cover:t.cover}},'i:'+k));
   have.add(k);navigator.storage?.persist?.();save(b,t,t.audio);toast('Tersimpan untuk offline ♡')}
  catch(e){const x=e.name==='AbortError';note[k]=x?'cancelled':'failed';toast(x?'Download dibatalkan.':'Download gagal: '+(e.name==='QuotaExceededError'?'penyimpanan perangkat tidak cukup.':e.name==='TypeError'?'koneksi terputus atau sumber tidak mengizinkan.':e.message))}
@@ -37,6 +56,22 @@ const status=k=>busy[k]?'Downloading '+busy[k].p+'%':have.has(k)?'✓ Downloaded
 window.HLHoff={key,toast,load,status,has:k=>have.has(k),save:v=>tx('meta','readwrite',o=>o.put(v,'public')).catch(()=>{}),
  broken:k=>remove(k,'Berkas offline rusak. Download ulang saat online.'),
  async url(k){const b=await get(k).catch(()=>null);if(!b){have.delete(k);emit();return null}URL.revokeObjectURL(last);return last=URL.createObjectURL(b)}};
+
+/* Satu pengelola sampul: gambar lokal dipakai di semua tampilan, per ID lagu. */
+const art=new Map,PH='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="8" fill="#f9dbe8"/><text x="24" y="32" font-size="22" text-anchor="middle">🎵</text></svg>');
+const swap=()=>{for(const i of document.querySelectorAll('img')){const u=art.get(i.getAttribute('src'));if(u)i.src=u}};
+async function sync(){const meta=new Map((await tx('meta','readonly',o=>o.getAll())).filter(x=>x.k).map(x=>[x.k,x]));
+ for(const k of have){let m=meta.get(k);if(!m){const r=rows().find(r=>key(r.track)===k);if(!r)continue;m={k,title:r.title,artist:r.artist,track:{...r.track}}}
+  const url=m.track?.cover;if(!m.cover&&url&&navigator.onLine){const c=await image(url);if(c){m.cover=c;await tx('meta','readwrite',o=>o.put(m,'i:'+k));sig=null}}
+  if(m.cover&&url&&!art.has(url))art.set(url,URL.createObjectURL(m.cover))}
+ swap()}
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.closest('#music,.ms-mini,.mx-full')){const u=art.get(i.getAttribute('src'));if(u)i.src=u;else if(i.src!==PH)i.src=PH}},true);
+const pic=t=>{const i=document.createElement('img');i.className='mc-th';i.alt='';i.src=art.get(t?.cover)||t?.cover||PH;return i};
+const ARROW='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
+function button(){const b=$('#mDl');if(!b)return;const t=now(),k=t&&key(t),h=busy[k]?'<small>'+busy[k].p+'%</small>':ARROW,done=String(!!t&&have.has(k));
+ if(b.disabled===!!t)b.disabled=!t;if(b.getAttribute('aria-pressed')!==done)b.setAttribute('aria-pressed',done);if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}
+ b.onclick=()=>{const t=now();if(!t)return;const k=key(t);if(busy[k])return toast('Lagu ini sedang diunduh.');if(have.has(k))return toast('Sudah tersimpan offline ✓ Simpan berkasnya lagi lewat menu ⋮.');download(t)}}
+document.addEventListener('hlh:playstate',button);
 
 /* Tombol Download di dalam menu ⋮ mana pun, diisi saat menu dibuka. */
 const owner=new WeakMap,rows=()=>P.allRows?.()||[],now=()=>P.items()[P.pos().i];
@@ -52,8 +87,8 @@ document.addEventListener('toggle',e=>{if(e.target.matches?.('details.mc-menu')&
 const menuEl=()=>$('.ms-menu');
 const mini=()=>{const m=menuEl();if(m&&!m.hidden&&m.querySelector('[data-a=shuf]')&&!m.querySelector('[data-off]'))fill(m,now())};
 const dots=()=>'<details class="mc-menu"><summary aria-label="Menu lagu">⋮</summary><div></div></details>';
-function extras(){for(const li of document.querySelectorAll('#mList .qrow:not([data-dl]),#mHist .qrow:not([data-dl])')){li.dataset.dl=1;if(!li.querySelector('.mc-menu'))li.insertAdjacentHTML('beforeend',dots())}
- for(const b of document.querySelectorAll('[data-a=rec]:not([data-dl])')){b.dataset.dl=1;const s=document.createElement('span');s.dataset.row=1;s.innerHTML=dots();owner.set(s,rows().find(r=>r.track.sid===b.dataset.id)?.track);b.after(s)}}
+function extras(){for(const li of document.querySelectorAll('#mList .qrow:not([data-dl]),#mHist .qrow:not([data-dl])')){li.dataset.dl=1;if(!li.querySelector('.mc-menu'))li.insertAdjacentHTML('beforeend',dots());if(!li.querySelector('img'))li.prepend(pic(trackFor(li)))}
+ for(const b of document.querySelectorAll('[data-a=rec]:not([data-dl])')){b.dataset.dl=1;const s=document.createElement('span');s.dataset.row=1;s.innerHTML=dots();owner.set(s,rows().find(r=>r.track.sid===b.dataset.id)?.track);b.after(s);b.prepend(pic(rows().find(r=>r.track.sid===b.dataset.id)?.track))}}
 /* Daftar unduhan di Pustaka */
 const card=document.createElement('div');card.className='card';card.id='mOff';const covers=[],cards=[card];
 async function list(){const s=[...have].join();if(s===sig)return;sig=s;
@@ -64,11 +99,11 @@ async function list(){const s=[...have].join();if(s===sig)return;sig=s;
  const play=()=>t&&P.play('Downloaded',items.map(x=>x.track),items.findIndex(x=>x.k===l[i].k));li.onclick=e=>{if(!e.target.closest('button,details'))play()};q('[data-play]').onclick=play;
  q('[data-nx]').onclick=()=>t&&P.queue({...t},true);q('[data-aq]').onclick=()=>t&&P.queue({...t});q('[data-fv]').onclick=()=>fr()?.toggle?.();
  q('details').addEventListener('toggle',()=>{const r=fr();q('[data-fv]').hidden=!r?.toggle;q('[data-fv]').textContent=r?.fav?'Hapus dari favorit':'Tambah ke favorit'})})}}
-document.addEventListener('hlh:offline',()=>{document.querySelectorAll('details.mc-menu[open]').forEach(open);const m=menuEl();if(m&&!m.hidden){m.querySelectorAll('[data-off]').forEach(x=>x.remove());mini()}list().catch(()=>{sig=null})});
+document.addEventListener('hlh:offline',()=>{document.querySelectorAll('details.mc-menu[open]').forEach(open);const m=menuEl();if(m&&!m.hidden){m.querySelectorAll('[data-off]').forEach(x=>x.remove());mini()}button();sync().then(list).catch(()=>{sig=null})});
 addEventListener('load',()=>{$('#mLib')?.after(card);
  const pub=$('[data-pub]'),sw=document.createElement('div'),two=document.createElement('div');two.className='card';two.id='mOffPub';two.hidden=true;cards.push(two);sig=null;
  sw.className='mc-chips';sw.id='mPubView';sw.innerHTML='<button type="button" data-v="all" aria-pressed="true">Katalog</button><button type="button" data-v="dl" aria-pressed="false">Downloaded</button>';
  const show=v=>{two.hidden=v!=='dl';pub.hidden=v==='dl';for(const b of sw.children)b.setAttribute('aria-pressed',b.dataset.v===v)};
- sw.onclick=e=>{const b=e.target.closest('[data-v]');if(b)show(b.dataset.v)};pub.before(sw,two);if(!navigator.onLine)show('dl');addEventListener('offline',()=>show('dl'));let w;const run=()=>{if(!w)w=requestAnimationFrame(()=>{w=0;extras();mini()})};new MutationObserver(run).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});run();
+ sw.onclick=e=>{const b=e.target.closest('[data-v]');if(b)show(b.dataset.v)};pub.before(sw,two);if(!navigator.onLine)show('dl');addEventListener('offline',()=>show('dl'));let w;const run=()=>{if(!w)w=requestAnimationFrame(()=>{w=0;extras();mini();button();swap()})};new MutationObserver(run).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','src']});run();
  tx('files','readonly',o=>o.getAllKeys()).then(k=>{k.forEach(x=>have.add(x));emit()}).catch(()=>{})});
 })();
