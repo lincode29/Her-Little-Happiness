@@ -39,13 +39,22 @@ for(const e of mini.querySelectorAll('span,img'))e.onclick=()=>full(true);
 const tools=document.createElement('div');tools.className='mc-tools';
 const ff=btn('🤍 Favorit','Favorit',fav);
 tools.append(ff,btn('＋ Antrean','Tambah ke antrean',()=>cur()&&P.queue({...cur()})),btn('☰ Antrean','Buka antrean',()=>$('#mList').scrollIntoView()),btn('ⓘ Detail','Detail lagu',()=>{const r=cur()&&rows().find(r=>id(r.track)===id(cur()));$('#mMsg').textContent=r?[r.title,r.artist,r.from,...r.cats].join(', '):'Pilih lagu dulu.'}));
-tools.append(btn('⏭ Berikutnya','Putar lagi setelah ini',()=>cur()&&P.queue({...cur()},true)),btn('📁 Playlist','Tambah ke playlist',()=>{if(!cur())return;const n=prompt('Masukkan ke playlist:')?.trim().slice(0,40);if(!n)return;const l=P.lists()[n]||[];P.setList(n,[...new Set([...l,id(cur())])]);$('#mMsg').textContent='Masuk playlist '+n+' ♡'}));
+tools.append(btn('⏭ Berikutnya','Putar lagi setelah ini',()=>{if(!cur())return;const n=P.items()[P.pos().i+1];if(n&&id(n)===id(cur()))return $('#mMsg').textContent='Lagu ini sudah jadi yang berikutnya.';P.queue({...cur()},true)}),btn('📁 Playlist','Tambah ke playlist',()=>{if(!cur())return;const n=prompt('Masukkan ke playlist:')?.trim().slice(0,40);if(!n)return;const l=P.lists()[n]||[];P.setList(n,[...new Set([...l,id(cur())])]);$('#mMsg').textContent='Masuk playlist '+n+' ♡'}));
 $('#mVol').closest('label').before(tools);
+/* Lima kontrol: Favorit, Antrean, Putar/Jeda, Putar berikutnya, menu ⋮ */
+{const [,aq,oq,dt,pn,pl]=tools.children,row=document.createElement('div');row.className='mc-acts';row.id='mActs';row.dataset.row=1;
+const icon=(b,d,t)=>{b.innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;b.setAttribute('aria-label',t);b.title=t;b.classList.add('mc-ic')};
+icon(ff,'<path d="M12 20s-7-4.4-9-9a4.6 4.6 0 0 1 9-4 4.6 4.6 0 0 1 9 4c-2 4.6-9 9-9 9z"/>','Favorit');
+icon(oq,'<path d="M3 6h13M3 12h13M3 18h8"/><path d="M20 9v8"/><circle cx="18" cy="18" r="2"/>','Antrean');
+icon(pn,'<path d="M3 6h12M3 12h6M3 18h6"/><path d="M13 11l8 5-8 5z"/>','Putar berikutnya');
+const more=document.createElement('details');more.className='mc-menu';more.innerHTML='<summary class="btn ghost sm mc-ic" aria-label="Opsi lainnya">⋮</summary><div></div>';more.lastChild.append(aq,dt,pl);
+const play=$('#mPlay'),old=play.parentNode;play.textContent=P.playing()?'⏸\uFE0E':'▶\uFE0E';play.setAttribute('aria-label','Putar atau jeda');
+row.append(ff,oq,play,pn,more);old.before(row)}
 const x=btn('⌄ Perkecil','Perkecil pemutar',()=>full(false)),ex=btn('⤢ Perbesar','Perbesar pemutar',()=>full(true));x.classList.add('mc-min');ex.classList.add('mc-max');$('#mTitle').closest('.card').prepend(x,ex);
 addEventListener('hashchange',()=>full(false));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a=play][data-id]');if(b&&cur()&&b.dataset.id===String(id(cur()))){e.stopPropagation();$('#mPlay').click();setTimeout(paint,100)}},true);
 function paint(){const r=row(),on=$('#mPlay').textContent.includes('⏸');ff.disabled=!r;ff.title=r?'':'Favorit tidak tersedia untuk lagu ini';
-ff.textContent=(r?.fav?'❤️':'🤍')+' Favorit';const[rp,sf]=P.mode();dots.classList.toggle('on',!!(rp||sf));if(mini.hidden)closeMenu();mini.style.setProperty('--p',$('#mSeek').value);
+ff.setAttribute('aria-pressed',!!r?.fav);const[rp,sf]=P.mode();dots.classList.toggle('on',!!(rp||sf));if(mini.hidden)closeMenu();mini.style.setProperty('--p',$('#mSeek').value);
 for(const b of document.querySelectorAll('[data-a=play][data-id]')){const t=on&&cur()&&b.dataset.id===String(id(cur()))?'⏸':'▶';if(b.textContent.length<3&&b.textContent!==t)b.textContent=t}}
 setInterval(paint,500);document.addEventListener('hlh:playstate',paint);
 let q='';const pub=$('[data-pub]'),s=document.createElement('input');s.type='search';s.className='ms-q';s.placeholder='Cari musik publik';s.setAttribute('aria-label',s.placeholder);

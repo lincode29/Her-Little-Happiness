@@ -2638,7 +2638,7 @@ $('#mSeek').oninput=e=>{if(au.duration)au.currentTime=e.target.value/100*au.dura
 au.ontimeupdate=au.onloadedmetadata=au.onemptied=()=>{$('#mSeek').value=au.duration?au.currentTime/au.duration*100:0;$('#mTime').textContent=t(au.currentTime)+' / '+t(au.duration)};
 /* Satu-satunya sumber status putar: elemen au. Semua tombol mengikuti lewat hlh:playstate. */
 const on=()=>!au.paused&&!au.ended&&!au.error&&!!au.getAttribute('src');
-const sync=()=>{const p=on();$('#mPlay').textContent=p?'⏸ Pause':'▶ Play';$('#music').classList.toggle('playing',p);document.dispatchEvent(new CustomEvent('hlh:playstate'))};
+const sync=()=>{const p=on();$('#mPlay').textContent=p?'⏸\uFE0E':'▶\uFE0E';$('#music').classList.toggle('playing',p);document.dispatchEvent(new CustomEvent('hlh:playstate'))};
 for(const ev of['play','pause','playing','ended','emptied','error'])au.addEventListener(ev,sync);
 au.onplaying=()=>{fails=0;msg('');if(fresh){fresh=false;window.HLHM.onsong?.(list[i])}};
 au.onended=()=>window.HLHM.ended?.()||(rep===2?play():step(1,true));au.onerror=()=>{const x=list[i];if(x&&!x.id&&au.src.startsWith('blob:')&&au.getAttribute('src')){const t=au.currentTime;return window.HLHoff.broken(window.HLHoff.key(x)).then(()=>{if(list[i]===x)local(x,t,true)})}if(x?.sid&&au.getAttribute('src')&&!au.src.startsWith('blob:')&&(window.HLHoff.has(x.sid)||!navigator.onLine))return local(x,au.currentTime,true);if(au.getAttribute('src'))fail('File audio tidak ditemukan atau tidak valid.')};

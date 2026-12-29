@@ -75,3 +75,4 @@ Still outside this work: album/genre/year metadata, embedded cover art, admin pa
 - Musik Publik: ambil semua baris bertahap, tampil per 100, unduh dari menu ⋮, putar offline. Cache hlh-v12.
 - Antrean dan Favorit masuk menu ⋮ Musik Publik; Musikku tampil per 100; daftar publik tampil sebelum semua termuat. Cache hlh-v13.
 - Download Manager terpusat: Download di semua menu ⋮ termasuk mini player, batal, daftar Downloaded Music, salinan lokal diprioritaskan. Cache hlh-v14.
+- Lima kontrol ikon di pemutar utama; subbagian Downloaded di Musik Publik (otomatis saat offline). Cache hlh-v15.
