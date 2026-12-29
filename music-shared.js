@@ -7,7 +7,7 @@ const sel=new Set;const open={};let songs=[],tags=[],pick={},view='all',note='Me
 try{my={...my,...JSON.parse(localStorage.getItem(KEY))}}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(my))}catch{note='Penyimpanan perangkat tidak tersedia.'}};
 const box=document.createElement('div');box.className='card';card.after(box);box.dataset.pub=1;
-let hd={t:'Perpustakaan Bersama',d:'Lagu pilihan dari pemilik website'};try{hd={...hd,...JSON.parse(localStorage.getItem('hlh_pub_head'))}}catch{}
+let hd={t:'Daftar Antrean',d:'Lagu pilihan dari pemilik website'};try{hd={...hd,...JSON.parse(localStorage.getItem('hlh_pub_head'))}}catch{}
 const url=p=>C.url+'/storage/v1/object/public/music/'+p;
 const get=async q=>{const r=await fetch(C.url+'/rest/v1/'+q,{headers:{apikey:C.anonKey}});if(!r.ok)throw new Error();return r.json()};
 const ids=s=>s.music_song_tags.map(x=>x.tag_id);
