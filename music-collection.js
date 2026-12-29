@@ -5,7 +5,7 @@ const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),low=s=>
 const bar=document.createElement('nav');bar.className='mc-top';bar.setAttribute('aria-label','Koleksi musik');
 bar.innerHTML=['Semua','Favorit','Playlist','Unduhan'].map(n=>`<button type="button" data-t="${n}" aria-pressed="false">${n}</button>`).join('');w.querySelector('h2').after(bar);
 const rows=()=>P.allRows?.()||[],rid=r=>r.track.sid||r.track.id,lists=()=>P.lists?.()||{};
-const SORT={pl:['Urutan playlist',()=>0],new:['Terbaru',(a,b)=>b.added-a.added],old:['Terlama',(a,b)=>a.added-b.added],az:['A–Z',(a,b)=>a.title.localeCompare(b.title)],last:['Terakhir diputar',(a,b)=>(b.at||0)-(a.at||0)]};
+const SORT={pl:['Urutan playlist',()=>0],...P.SORTS,last:['Terakhir diputar',(a,b)=>(b.at||0)-(a.at||0)]};
 const count=s=>s.sel.size;
 const fits=(r,s)=>P.match(r,s.sel),found=(r,q)=>low([r.title,r.artist,...r.cats].join(' ')).includes(low(q));
 const inList=n=>{const a=rows();return(lists()[n]||[]).map(i=>a.find(r=>rid(r)===i)).filter(Boolean)};
@@ -15,15 +15,15 @@ function view(box,tab){let pl='',shown=[],adding=false;const S={};for(const n of
 const card=(r,i)=>`<li class="ms-row">${art(r.cover,'🎵')}<span><b>${E(r.title)}</b><small>${E(r.artist)}</small><small>${E([...r.cats,...r.moods,...r.acts].join(' · '))}</small></span><div class="mc-act">${B('play','▶',i,'Putar')}${B('fav',r.fav?'❤️':'🤍',i,'Favorit')}${B('add','＋ Antrean',i)}<details class="mc-menu"><summary aria-label="Menu lagu">⋮</summary><div>${B('next','Putar berikutnya',i)}<button type="button" class="btn ghost sm" data-plx="${E(rid(r))}">Tambah ke playlist</button>${tab==='Playlist'?B('out','Keluarkan',i):''}</div></details></div></li>`;
 function results(){const s=S[tab],res=box.querySelector('[data-res]');
  if(tab==='Playlist'&&!pl){const L=Object.keys(lists()).map(n=>({n,songs:inList(n)})).filter(p=>(low(p.n).includes(low(s.q))||p.songs.some(r=>found(r,s.q)))&&(!count(s)||p.songs.some(r=>fits(r,s))));
-  if(s.sort==='az')L.sort((a,b)=>a.n.localeCompare(b.n));else if(s.sort==='new')L.reverse();
+  if(s.sort==='az')L.sort((a,b)=>a.n.localeCompare(b.n));else if(s.sort==='new')L.reverse();if(s.sort==='za')L.sort((a,b)=>b.n.localeCompare(a.n));
   res.innerHTML=`<p role="status">${L.length} playlist</p>${B('mk','+ Playlist baru')}<ul>${L.map(p=>`<li class="ms-row">${art(p.songs.find(r=>r.cover)?.cover,'📁')}<span><b>${E(p.n)}</b><small>${p.songs.length} lagu</small><small>${E(P.plMeta(p.n).d||'')}</small></span>${B('open','Buka',p.n)}</li>`).join('')}</ul>${L.length?'':'<p>Belum ada playlist yang cocok ♡</p>'}`;return}
  let a=tab==='Playlist'?inList(pl):rows();if(tab==='Favorit')a=a.filter(r=>r.fav);
  if(tab!=='Playlist')a=a.filter((r,i)=>a.findIndex(x=>low(x.title+'|'+x.artist)===low(r.title+'|'+r.artist))===i);
  shown=a.filter(r=>fits(r,s)&&found(r,s.q)).sort(SORT[s.sort][1]);
  res.innerHTML=`${tab==='Playlist'?`<h3>${E(pl)}</h3><div class="mrow">${B('back','‹ Semua playlist')}${B('all','▶ Putar semua')}${B('ren','Ganti nama')}${B('del','Hapus playlist')}${B('desc','Ubah deskripsi')}${B('more',adding?'Selesai menambah':'＋ Tambah lagu')}</div><p>${E(P.plMeta(pl).d||'')}</p>${adding?`<ul>${rows().filter(r=>!(lists()[pl]||[]).includes(rid(r))).map(r=>`<li class="ms-row">${art(r.cover,'🎵')}<span><b>${E(r.title)}</b><small>${E(r.artist)}</small></span>${B('put','＋',rid(r),'Tambah')}</li>`).join('')||'<li>Semua lagu sudah ada.</li>'}</ul>`:''}`:''}<p role="status">${shown.length} lagu</p><ul>${shown.map(card).join('')}</ul>${shown.length?'':`<p>${tab==='Favorit'?'Belum ada favorit yang cocok ♡':'Belum ada lagu yang cocok ♡'}</p>`}`}
-function render(){const s=S[tab],opts=tab==='Playlist'?(pl?['pl','az','new','old','last']:['new','old','az']):['new','old','az','last'],x=box.querySelector('.hlh-chips')?.scrollLeft||0;
+function render(){const s=S[tab],opts=tab==='Playlist'?(pl?['pl',...Object.keys(P.SORTS),'last']:['new','old','az','za']):[...Object.keys(P.SORTS),'last'],x=box.querySelector('.hlh-chips')?.scrollLeft||0;
  const base=tab==='Playlist'?(pl?inList(pl):Object.keys(lists()).flatMap(inList)):tab==='Favorit'?rows().filter(r=>r.fav):rows();
- box.innerHTML=`<h3>${tab}</h3>${P.chips(base,s.sel)}<input type="search" class="ms-q" placeholder="Cari judul, artis, kategori, playlist" aria-label="Cari koleksi" value="${E(s.q)}"><label>Urutkan <select>${opts.map(k=>`<option value="${k}"${k===s.sort?' selected':''}>${SORT[k][0]}</option>`).join('')}</select></label><div data-res></div>`;box.querySelector('.hlh-chips').scrollLeft=x;results()}
+ box.innerHTML=`<h3>${tab}</h3>${P.chips(base,s.sel)}<div class="mc-bar"><input type="search" class="ms-q" placeholder="Cari judul, artis, kategori, playlist" aria-label="Cari koleksi" value="${E(s.q)}"><label class="mc-sort" title="Urutkan">${P.SORTICON}<select aria-label="Urutkan">${opts.map(k=>`<option value="${k}"${k===s.sort?' selected':''}>${SORT[k][0]}</option>`).join('')}</select></label></div><div data-res></div>`;box.querySelector('.hlh-chips').scrollLeft=x;results()}
 box.onclick=async e=>{const b=e.target.closest('button');if(!b||b.dataset.plx)return;const{c,v,f}=b.dataset,s=S[tab],r=shown[v],L=lists();
  if(f!==undefined)P.pick(s.sel,f);
  if(c==='play')return P.play(tab,shown.map(x=>({...x.track})),+v);

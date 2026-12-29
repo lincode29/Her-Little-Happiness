@@ -2647,7 +2647,7 @@ open('Lagu pilihanmu',[]);
 /* Penghubung untuk music-plus.js: tetap satu pemutar */
 window.HLHM={moods:Object.keys(M),acts:Object.keys(A),items:()=>list.slice(),src:{dasar:()=>SONGS.map((x,n)=>{const f=o=>Object.keys(o).filter(k=>o[k].includes(x.kategori));return{key:'d'+n,title:x.judul,artist:x.penyanyi,cover:x.cover,cats:[C[x.kategori]],moods:f(M),acts:f(A),from:'Koleksi situs',track:x}})},play(name,l,n){open(name,[]);list=l;load(n)},
 sync(m){if(list[i]?.id&&!m.has(list[i].id))this.remove(i);const gone=list.slice(0,Math.max(i,0)).filter(x=>x.id&&!m.has(x.id)).length;list=list.map(x=>x.id?m.get(x.id):x).filter(Boolean);if(i>=0){i-=gone;const x=list[i];if(x){$('#mTitle').textContent=x.judul;$('#mArtist').textContent=x.penyanyi}}draw()},
-queue(x,next){list.splice(next&&i>=0?i+1:list.length,0,{...x});draw();msg(next?'Akan diputar berikutnya ♡':'Masuk antrean ♡')},
+queue(x,next){const k=key(x),j=list.findIndex((y,n)=>n>i&&key(y)===k),say=m=>{msg(m);window.HLHoff?.toast(m)};if(j>-1){if(!next)return say('Sudah ada di antrean.');if(j===i+1)return say('Sudah jadi lagu berikutnya.');list.splice(j,1)}list.splice(next&&i>=0?i+1:list.length,0,{...x});draw();say(next?'Akan diputar berikutnya ♡':'Masuk antrean ♡')},
 move(n,d){const t=n+d;if(t<0||t>=list.length)return;[list[n],list[t]]=[list[t],list[n]];if(i===n)i=t;else if(i===t)i=n;draw()},
 remove(n){const on=!au.paused,cur=n===i;list.splice(n,1);if(n<i)i--;if(cur){au.pause();au.removeAttribute('src');i=-1;$('#mTitle').textContent='Pilih lagu';$('#mArtist').textContent='';if(on&&list.length)return load(Math.min(n,list.length-1))}draw()},
 clear(){while(list.length)this.remove(list.length-1)},

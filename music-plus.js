@@ -35,18 +35,22 @@ P.importFiles=(files,meta,step)=>run(async()=>{const bad=[];let ok=0;
  step(files.length,files.length,'',ok,bad)});
 P.patchLocal=a=>run(async()=>{const ops=a.flatMap(m=>{const s=songs.find(x=>x.id===m.id);return s?[put({...s,...m})]:[]});if(ops.length)await write(ops)});
 P.src.lokal=()=>{const names=a=>(a||[]).map(id=>cats.find(c=>c.id===id)?.nama).filter(Boolean);
- return[...songs.map(s=>({key:'l'+s.id,title:s.judul,artist:s.penyanyi,cover:cover(s),cats:[...names(s.cats),...names(s.favCats)],moods:s.moods||[],acts:s.acts||[],from:'Musikku',dur:s.dur,added:parseInt(s.id.slice(0,8),36),fav:!!s.fav,track:s,toggle:()=>run(()=>act('fav',s.id))})),
+ return[...songs.map(s=>({key:'l'+s.id,title:s.judul,artist:s.penyanyi,cover:cover(s),cats:[...names(s.cats),...names(s.favCats),...(s.genres||[])],moods:s.moods||[],acts:s.acts||[],from:'Musikku',dur:s.dur,added:parseInt(s.id.slice(0,8),36),fav:!!s.fav,track:s,toggle:()=>run(()=>act('fav',s.id))})),
  ...sugs.map(x=>({key:'s'+x.id,title:x.judul,artist:x.penyanyi,cats:[],moods:[],acts:[],from:'Saran lagu',link:x.link}))]};
 const key=()=>tab==='fcat'?'favCats':'cats';
 const kind=()=>tab==='fcat'?'f':'c';
 const isCat=()=>tab==='cat'||tab==='fcat';
-const view=()=>songs.filter(s=>(tab==='lib'||(tab==='fav'?s.fav:s[key()].includes(cur)))&&low(s.judul+' '+s.penyanyi).includes(low(q)));
+let msort='new';const mf={};
+const catNames=s=>[...(s.cats||[]),...(s.favCats||[])].map(id=>cats.find(c=>c.id===id)?.nama).filter(Boolean).concat(s.genres||[]);
+const has=(s,k)=>!mf[k]||(k==='genres'?catNames(s):s[k]||[]).includes(mf[k]);
+const sortRow=s=>({title:s.judul,artist:s.penyanyi,added:parseInt(s.id.slice(0,8),36)});
+const view=()=>songs.filter(s=>['genres','moods','acts'].every(k=>has(s,k))).filter(s=>(tab==='lib'||(tab==='fav'?s.fav:s[key()].includes(cur)))&&low(s.judul+' '+s.penyanyi).includes(low(q))).sort((a,b)=>P.SORTS[msort][1](sortRow(a),sortRow(b)));
 const btn=(a,t,id='',label='')=>`<button type="button" class="btn ghost sm" data-a="${a}" data-id="${E(id)}"${label?` aria-label="${label}" title="${label}"`:''}>${t}</button>`;
 const chk=(c,on)=>`<label class="chk"><input type="checkbox" name="kat" value="${E(c.id)}"${on?' checked':''}> ${E(c.nama)}</label>`;
 let shownL=100;
 const moreBtn=()=>{const n=view().length-shownL;return n>0?`<button type="button" class="btn ghost sm" data-lmore>Muat lagi (${n} lagi)</button>`:''};
-const rows=(from=0)=>view().slice(from,shownL).map(s=>`<li class="ms-row">${s.cover?`<img class="mc-cv" src="${s.cover}" alt="">`:'<i class="mc-cv">🎵</i>'}<span><b>${E(s.judul)}</b><small>${E(s.penyanyi)}</small></span><div class="mc-act">${btn('play','▶',s.id)}${btn('fav',s.fav?'❤️':'🤍',s.id)}${btn('add','＋ Antrean',s.id)}<details class="mc-menu"><summary aria-label="Menu lagu">⋮</summary><div>${btn('next','Putar berikutnya',s.id)}<button type="button" class="btn ghost sm" data-plx="${s.id}">Tambah ke playlist</button>${btn('edit','Edit',s.id)}${isCat()?btn('out','Keluarkan dari kategori',s.id):''}${btn('del','Hapus lagu',s.id)}</div></details></div></li>`).join('')||`<li>${q?'Tidak ada lagu yang cocok.':tab==='fav'?'Belum ada favorit ♡':'Belum ada lagu di sini ♡'}</li>`;
-const search=()=>`<input type="search" data-q placeholder="Cari judul atau penyanyi" aria-label="Cari lagu" value="${E(q)}"><ul data-list>${rows()}</ul><div data-more>${moreBtn()}</div>`;
+const rows=(from=0)=>view().slice(from,shownL).map(s=>`<li class="ms-row">${s.cover?`<img class="mc-cv" src="${s.cover}" alt="">`:'<i class="mc-cv">🎵</i>'}<span><b>${E(s.judul)}</b><small>${E(s.penyanyi)}</small></span><div class="mc-act">${btn('play','▶',s.id)}${btn('fav',s.fav?'❤️':'🤍',s.id)}${P.acts3(s.id)}<details class="mc-menu"><summary aria-label="Menu lagu">⋮</summary><div>${btn('next','Putar berikutnya',s.id)}<button type="button" class="btn ghost sm" data-plx="${s.id}">Tambah ke playlist</button>${btn('edit','Edit',s.id)}${isCat()?btn('out','Keluarkan dari kategori',s.id):''}${btn('del','Hapus lagu',s.id)}</div></details></div></li>`).join('')||`<li>${q?'Tidak ada lagu yang cocok.':tab==='fav'?'Belum ada favorit ♡':'Belum ada lagu di sini ♡'}</li>`;
+const search=()=>`<div class="mc-bar"><input type="search" data-q placeholder="Cari judul atau penyanyi" aria-label="Cari lagu" value="${E(q)}">${P.sortUI(msort)}</div>${P.filterUI(mf,cats.map(c=>c.nama))}<ul data-list>${rows()}</ul><div data-more>${moreBtn()}</div>`;
 
 function songForm(){const s=edit||{judul:'',penyanyi:'',cats:[]};
  return `<details${edit?' open':''}><summary>${edit?'Edit lagu':'+ Tambah lagu dari perangkat'}</summary><form data-f="song">
@@ -55,7 +59,7 @@ function songForm(){const s=edit||{judul:'',penyanyi:'',cats:[]};
  <label>Penyanyi<input name="penyanyi" required maxlength="100" value="${E(s.penyanyi)}"></label>
  <label>Gambar sampul (opsional)<input type="file" name="img" accept="image/*"></label>
  <fieldset data-plf="${edit?.id||''}"></fieldset><fieldset><legend>Kategori</legend><span data-cats>${cats.filter(c=>c.kind==='c').map(c=>chk(c,s.cats.includes(c.id))).join('')}</span><input name="baru" maxlength="50" placeholder="Nama kategori baru" aria-label="Nama kategori baru">${btn('newcat','Buat kategori')}</fieldset>
- ${[['mood','Mood',P.moods],['act','Aktivitas',P.acts]].map(([n,label,list])=>`<fieldset><legend>${label}</legend>${list.map(v=>`<label class="chk"><input type="checkbox" name="${n}" value="${E(v)}"${s[n+'s']?.includes(v)?' checked':''}> ${E(v)}</label>`).join('')}</fieldset>`).join('')}
+ ${[['mood','Mood',P.list('moods')],['act','Aktivitas',P.list('acts')],['genre','Kategori musik',P.list('genres')]].map(([n,label,list])=>`<fieldset><legend>${label}</legend>${list.map(v=>`<label class="chk"><input type="checkbox" name="${n}" value="${E(v)}"${s[n+'s']?.includes(v)?' checked':''}> ${E(v)}</label>`).join('')}</fieldset>`).join('')}
  <button class="btn sm">Simpan lagu</button> ${edit?btn('cancel','Batal'):''}</form></details>`}
 
 function catView(){const list=cats.filter(c=>c.kind===kind()),c=list.find(x=>x.id===cur);
@@ -105,7 +109,7 @@ async function submit(form){const v=form.elements,type=form.dataset.f;
  let dur;if(f&&f.size>50e6)throw new Error('Ukuran file maksimal 50 MB.');
  if(f&&(!/\.(mp3|m4a|wav|ogg)$/i.test(f.name)||!(dur=await playable(f))))throw new Error('File tidak didukung atau tidak bisa diputar di browser ini.');
  const old=songs.find(x=>x.id===id)||{fav:false,favCats:[]};
- const s={...old,dur:f?dur:old.dur,id,judul,penyanyi,img:img||old.img||null,cats:[...form.querySelectorAll('[name=kat]:checked')].map(x=>x.value),moods:[...form.querySelectorAll('[name=mood]:checked')].map(x=>x.value),acts:[...form.querySelectorAll('[name=act]:checked')].map(x=>x.value)};
+ const s={...old,dur:f?dur:old.dur,id,judul,penyanyi,img:img||old.img||null,cats:[...form.querySelectorAll('[name=kat]:checked')].map(x=>x.value),moods:[...form.querySelectorAll('[name=mood]:checked')].map(x=>x.value),acts:[...form.querySelectorAll('[name=act]:checked')].map(x=>x.value),genres:[...form.querySelectorAll('[name=genre]:checked')].map(x=>x.value)};
  await write(f?[put(s),['files','put',{id,blob:f}]]:[put(s)]);
  if(img)drop(id);edit=null;await refresh();P.plSave?.(form,id);say('Lagu tersimpan ♡')}
 
@@ -133,7 +137,9 @@ async function run(fn){if(busy)return;busy=true;try{await ready;await fn()}catch
 box.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){say('');run(()=>act(b.dataset.a,b.dataset.id))}});
 box.addEventListener('submit',e=>{e.preventDefault();run(()=>submit(e.target))});
 box.addEventListener('input',e=>{if(e.target.matches('[data-q]')){q=e.target.value;shownL=100;$b('[data-list]').innerHTML=rows();$b('[data-more]').innerHTML=moreBtn()}});
-box.addEventListener('click',e=>{if(e.target.closest('[data-a=tab],[data-a=open]')){shownL=100;return}if(!e.target.closest('[data-lmore]'))return;const from=shownL;shownL+=100;$b('[data-list]').insertAdjacentHTML('beforeend',rows(from));$b('[data-more]').innerHTML=moreBtn()},true);
+const again=()=>{shownL=100;$b('[data-list]').innerHTML=rows();$b('[data-more]').innerHTML=moreBtn()};
+box.addEventListener('change',e=>{const x=e.target;if(x.dataset.f){mf[x.dataset.f]=x.value;again()}else if('sort' in x.dataset){msort=x.value;again()}});
+box.addEventListener('click',e=>{if(e.target.closest('[data-clear]')){for(const k in mf)delete mf[k];for(const x of box.querySelectorAll('[data-f]'))x.value='';return again()}if(e.target.closest('[data-a=tab],[data-a=open]')){shownL=100;return}if(!e.target.closest('[data-lmore]'))return;const from=shownL;shownL+=100;$b('[data-list]').insertAdjacentHTML('beforeend',rows(from));$b('[data-more]').innerHTML=moreBtn()},true);
 box.addEventListener('change',e=>{if(e.target.matches('[data-add]')&&e.target.value)run(async()=>{const s=songs.find(x=>x.id===e.target.value),k=key();await write([put({...s,[k]:[...new Set([...s[k],cur])]})]);await refresh()})});
 render();run(refresh);
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
