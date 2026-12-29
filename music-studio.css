@@ -171,3 +171,7 @@ li.ms-row:has(details[open]){content-visibility:visible}
 .mc-acts>.btn{transition:transform .1s,filter .2s}.mc-acts>.btn:active{transform:scale(.93)}
 @media(hover:hover){.mc-acts>.btn:hover{filter:brightness(.95)}}
 img.mc-th{width:32px;height:32px;border-radius:8px;object-fit:cover;flex:none;margin-right:6px;vertical-align:middle}
+.mc-top{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.mc-top::-webkit-scrollbar{display:none}.mc-top button{flex:none;white-space:nowrap}
+#mCol[hidden]{display:none!important}
+.mc-top{gap:6px}.mc-top button{padding:0 12px}
+.mc-menu [data-off]{white-space:nowrap}.ms-res .mc-menu{width:100%}.ms-res .mc-menu>div{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}

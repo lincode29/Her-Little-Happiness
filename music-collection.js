@@ -3,7 +3,7 @@
 const $=s=>document.querySelector(s),P=window.HLHM,w=$('#music .wrap'),box=$('#mCol');if(!P||!box)return;
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),low=s=>String(s).toLowerCase();
 const bar=document.createElement('nav');bar.className='mc-top';bar.setAttribute('aria-label','Koleksi musik');
-bar.innerHTML=['Semua','Favorit','Playlist'].map(n=>`<button type="button" data-t="${n}" aria-pressed="false">${n}</button>`).join('');w.querySelector('h2').after(bar);
+bar.innerHTML=['Semua','Favorit','Playlist','Unduhan'].map(n=>`<button type="button" data-t="${n}" aria-pressed="false">${n}</button>`).join('');w.querySelector('h2').after(bar);
 const rows=()=>P.allRows?.()||[],rid=r=>r.track.sid||r.track.id,lists=()=>P.lists?.()||{};
 const SORT={pl:['Urutan playlist',()=>0],new:['Terbaru',(a,b)=>b.added-a.added],old:['Terlama',(a,b)=>a.added-b.added],az:['A–Z',(a,b)=>a.title.localeCompare(b.title)],last:['Terakhir diputar',(a,b)=>(b.at||0)-(a.at||0)]};
 const count=s=>s.sel.size;
@@ -46,7 +46,7 @@ const main=view(box,'Semua'),mine=view(document.createElement('div'),'Playlist')
 const mark=n=>{for(const b of bar.children)b.setAttribute('aria-pressed',b.dataset.t===n)};
 const hist=document.createElement('div');hist.className='card';hist.id='mHist';$('.ms-now').append(hist);
 const drawH=()=>{const a=rows().filter(r=>r.at).sort(SORT.last[1]).slice(0,5);hist.innerHTML='<h3>Terakhir diputar</h3>'+(a.map((r,i)=>`<div class="qrow" data-id="${E(rid(r))}"><span>${E(r.title)}, ${E(r.artist)}</span><button type="button" data-i="${i}" aria-label="Putar lagi">▶</button></div>`).join('')||'<p>Belum ada riwayat.</p>');hist.onclick=e=>{const b=e.target.closest('button');if(b)P.play('Terakhir diputar',a.map(r=>({...r.track})),+b.dataset.i)}};
-bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;P.showTab(6);mark(t);main.set(t);b.scrollIntoView({block:'nearest',inline:'nearest'});P.reload?.().then(main.render)};
+bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t,u=t==='Unduhan',dl=$('#mOffPub');P.showTab(6);mark(t);box.hidden=u;if(dl)dl.hidden=!u;b.scrollIntoView({block:'nearest',inline:'nearest'});if(u)return;main.set(t);P.reload?.().then(main.render)};
 P.onTab=k=>{if(k!==6)mark('');if(k===0)drawH()};
 const mount=()=>{const h=$('.mx [data-plm]');if(h&&!h.firstChild){h.append(mine.box);mine.render()}};
 const refresh=pub=>{drawH();mount();if(pub&&mine.box.isConnected)mine.render();if(box.closest('.ms-p').hidden)return;const f=document.activeElement;f?.type!=='search'&&main.render()};

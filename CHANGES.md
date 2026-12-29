@@ -77,3 +77,5 @@ Still outside this work: album/genre/year metadata, embedded cover art, admin pa
 - Download Manager terpusat: Download di semua menu ⋮ termasuk mini player, batal, daftar Downloaded Music, salinan lokal diprioritaskan. Cache hlh-v14.
 - Lima kontrol ikon di pemutar utama; subbagian Downloaded di Musik Publik (otomatis saat offline). Cache hlh-v15.
 - Baris atas: Favorit, Sebelumnya, Putar, Berikutnya, menu; baris bawah: Antrean, Download, Putar berikutnya. Sampul disimpan lokal dan ditanam ke MP3. Cache hlh-v16.
+- Tab Downloaded pindah ke bar atas sebagai Unduhan; tab Katalog dihapus. Cache hlh-v17.
+- Kartu hasil Jelajah kini punya menu ⋮ berisi Download. Cache hlh-v18.
