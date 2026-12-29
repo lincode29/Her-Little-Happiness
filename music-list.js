@@ -11,6 +11,9 @@ const list=(k,extra=[])=>[...new Set([...LISTS[k][1].split(','),...(k==='genres'
 const ic=(a,label,d,id,attr)=>`<button type="button" ${attr} data-id="${E(id)}" title="${label}" aria-label="${label}">${svg(d)}</button>`;
 Object.assign(P,{SORTS,SORTICON:ICON,list,
  sortUI:c=>`<label class="mc-sort" title="Urutkan">${ICON}<select data-sort aria-label="Urutkan">${Object.entries(SORTS).map(([v,[l]])=>opt(v,l,c)).join('')}</select></label>`,
- filterUI:(f,cats)=>`<div class="mc-filters">${Object.entries(LISTS).map(([k,[n]])=>`<select data-f="${k}" aria-label="${n}">${opt('',n,f[k])}${list(k,k==='genres'?cats:[]).map(v=>opt(v,v,f[k])).join('')}</select>`).join('')}<button type="button" class="btn ghost sm" data-clear>Hapus filter</button></div>`,
+ filterUI:(f,cats)=>`<div class="mc-filters"><span class="hlh-chips mc-all"><button type="button" data-all aria-pressed="${!Object.values(f).some(Boolean)}">Semua</button></span>${Object.entries(LISTS).map(([k,[n]])=>`<select data-f="${k}" aria-label="${n}">${opt('',n,f[k])}${list(k,k==='genres'?cats:[]).map(v=>opt(v,v,f[k])).join('')}</select>`).join('')}<button type="button" class="btn ghost sm" data-clear>Hapus filter</button></div>`,
  acts3:id=>`<span class="mc-3">${ic('add','Antrean','<path d="M4 6h16M4 12h10M4 18h10M18 14v6M15 17h6"/>',id,'data-a="add"')}${ic('next','Putar selanjutnya','<path d="M4 6h16M4 12h7M4 18h7M14 11l7 4.5-7 4.5z"/>',id,'data-a="next"')}${ic('pl','Tambah ke playlist','<path d="M4 6h13M4 12h13M4 18h7"/><path d="M20 9v8"/><circle cx="17.500" cy="17.500" r="2.500"/>',id,`data-plx="${E(id)}"`)}</span>`});
+const HEART='<path d="M12 20s-7-4.4-9-9a4.6 4.6 0 0 1 9-4 4.6 4.6 0 0 1 9 4c-2 4.6-9 9-9 9z"/>';
+/* Favorit, Antrean, Putar/Jeda, Putar selanjutnya, Playlist */
+P.acts5=(id,fav,play)=>{const[add,next,pl]=P.acts3(id).match(/<button.*?<\/button>/g);return`<span class="mc-3 mc-5">${ic('fav',fav?'Hapus dari favorit':'Tambah ke favorit',HEART,id,`data-a="fav" aria-pressed="${!!fav}"`)}${add}${play}${next}${pl}</span>`};
 })();

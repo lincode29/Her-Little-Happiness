@@ -178,9 +178,27 @@ img.mc-th{width:32px;height:32px;border-radius:8px;object-fit:cover;flex:none;ma
 /* Urutan, filter, aksi baris */
 .mc-bar{display:flex;gap:8px;align-items:center}.mc-bar>input,.mc-bar>[data-qslot]{flex:1;min-width:0;width:auto}.mc-bar>[data-qslot] input{width:100%}
 .mc-sort{display:flex;align-items:center;gap:4px;flex:none;margin:0}.mc-sort select{width:auto;max-width:118px;margin:0;padding:8px 6px;font-size:.85rem}
-.mc-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}.mc-filters select{flex:1 1 96px;min-width:0;width:auto;margin:0;padding:8px 6px;font-size:.85rem}
+.mc-filters{display:flex;flex-wrap:nowrap;gap:4px;align-items:center;margin:8px 0;overflow-x:auto;scrollbar-width:none}
 .mc-3{display:inline-flex;flex:none;gap:2px}.mc-3 button{width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:10px;background:none;color:var(--ink);opacity:.75;cursor:pointer}
 .mc-3 button:hover{opacity:1;background:var(--pink)}.mc-3 button:active{transform:scale(.92)}
 .mc-act{align-items:center}.mc-act>.mc-3{align-self:center;margin:0}
 .mc-act>*,.mc-act>.mc-menu>summary{margin-top:0;margin-bottom:0}
 .mc-act>.btn,.mc-act>.mc-menu>summary{margin-top:0!important;margin-bottom:0!important}
+/* Satu baris: Semua, Kategori, Mood, Aktivitas, Hapus filter */
+.mx:has([data-f]) .mc-bar-mine{display:none}
+.mc-filters .mc-all{display:contents}
+.mc-filters>select,.mc-filters>.btn,.mc-filters .mc-all button{height:38px;min-height:38px;margin:0!important;font-size:.75rem;white-space:nowrap;flex:0 0 auto;padding:0 9px}
+.mc-filters>select{flex:1 1 auto;width:auto;min-width:0;appearance:none;-webkit-appearance:none;padding:0 13px 0 7px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 8px) 55%,calc(100% - 4px) 55%;background-size:4px 4px;background-repeat:no-repeat}
+/* Lima aksi lagu Musikku: Putar/Jeda di tengah */
+.mc-act:has(>.mc-5){display:grid;grid-template-columns:minmax(28px,1fr) auto minmax(28px,1fr);width:100%;flex-basis:100%}
+.mc-act:has(>.mc-5)::before{content:''}
+.mc-act>.mc-5{gap:3px;align-items:center}
+.mc-act>.mc-menu{justify-self:end}.mc-act:has(>.mc-5)>.mc-menu[open]{grid-column:1/-1;justify-self:stretch}
+.mc-5 [aria-pressed=true]{opacity:1;color:var(--ink);background:var(--pink)}.mc-5 [aria-pressed=true] svg{fill:currentColor}
+.mc-5 button.mc-play{width:48px;height:48px;border-radius:50%;margin:0!important;opacity:1;font-size:1rem;padding:0;min-height:0}
+.mc-5 button.mc-play,.mc-5 button.mc-play:hover{background:#a83567;color:#fff}
+@media(max-width:360px){.mc-5 button{width:34px}.mc-5 button.mc-play{width:42px;height:42px}.mc-act>.mc-5{gap:1px}.mc-act:has(>.mc-5){grid-template-columns:minmax(24px,1fr) auto minmax(24px,1fr);gap:0}.mc-act:has(>.mc-5)>.mc-menu:not([open])>summary{width:24px;min-width:0;padding:0}.mc-act:has(>.mc-5)>.mc-menu:not([open]){width:24px;min-width:0}}
+.mc-filters>select{flex-basis:0;padding:0 10px 0 5px;text-overflow:ellipsis;background-position:calc(100% - 7px) 55%,calc(100% - 4px) 55%;background-size:3px 3px}
+.mc-filters>[data-f=genres]{flex-grow:1.15;min-width:60px}.mc-filters>[data-f=moods]{flex-grow:.9;min-width:52px}.mc-filters>[data-f=acts]{flex-grow:1.25;min-width:66px}
+@media(max-width:420px){.mc-filters>select,.mc-filters>.btn,.mc-filters .mc-all button{font-size:.7rem}.mc-filters .mc-all button,.mc-filters>.btn{padding:0 7px}}
+@media(max-width:420px){.mc-filters{gap:3px}.mc-filters .mc-all button,.mc-filters>.btn{padding:0 5px}.mc-filters>[data-f=genres]{min-width:64px}}

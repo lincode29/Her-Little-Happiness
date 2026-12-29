@@ -80,3 +80,4 @@ Still outside this work: album/genre/year metadata, embedded cover art, admin pa
 - Tab Downloaded pindah ke bar atas sebagai Unduhan; tab Katalog dihapus. Cache hlh-v17.
 - Kartu hasil Jelajah kini punya menu ⋮ berisi Download. Cache hlh-v18.
 - Urutan lengkap (6 opsi), filter Kategori/Mood/Aktivitas di Musikku, ikon Antrean/Putar selanjutnya/Playlist di daftar lagu, antrean tanpa duplikat. Cache hlh-v19.
+- Musikku: tombol Semua sebaris dengan filter; aksi lagu Favorit, Antrean, Putar/Jeda (tengah), Putar selanjutnya, Playlist. Cache hlh-v20.
