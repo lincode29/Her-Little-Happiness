@@ -202,3 +202,10 @@ img.mc-th{width:32px;height:32px;border-radius:8px;object-fit:cover;flex:none;ma
 .mc-filters>[data-f=genres]{flex-grow:1.15;min-width:60px}.mc-filters>[data-f=moods]{flex-grow:.9;min-width:52px}.mc-filters>[data-f=acts]{flex-grow:1.25;min-width:66px}
 @media(max-width:420px){.mc-filters>select,.mc-filters>.btn,.mc-filters .mc-all button{font-size:.7rem}.mc-filters .mc-all button,.mc-filters>.btn{padding:0 7px}}
 @media(max-width:420px){.mc-filters{gap:3px}.mc-filters .mc-all button,.mc-filters>.btn{padding:0 5px}.mc-filters>[data-f=genres]{min-width:64px}}
+/* Lima aksi di Diputar */
+.qrow>.mc-5{flex-basis:100%;justify-content:center;gap:3px;order:9}.qrow>.mc-menu{order:8}.qrow>.mc-menu[open]{order:10}
+.qrow .mc-5>button{flex:none;width:40px;height:40px;min-width:0;min-height:0;margin:0;padding:0;border:0;background:none}
+.qrow .mc-5>button.mc-play{width:48px;height:48px;border-radius:50%;background:#a83567;color:#fff}
+.qrow .mc-5>[aria-pressed=true]{background:var(--pink)}.mc-5 button:disabled{opacity:.3}
+.qrow>.mc-5{align-items:center}
+#mHist .qrow>button[data-i]{display:none}

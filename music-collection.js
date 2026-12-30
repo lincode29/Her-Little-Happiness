@@ -45,7 +45,7 @@ return{box,render,set:t=>{tab=t;render()}}}
 const main=view(box,'Semua'),mine=view(document.createElement('div'),'Playlist');
 const mark=n=>{for(const b of bar.children)b.setAttribute('aria-pressed',b.dataset.t===n)};
 const hist=document.createElement('div');hist.className='card';hist.id='mHist';$('.ms-now').append(hist);
-const drawH=()=>{const a=rows().filter(r=>r.at).sort(SORT.last[1]).slice(0,5);hist.innerHTML='<h3>Terakhir diputar</h3>'+(a.map((r,i)=>`<div class="qrow" data-id="${E(rid(r))}"><span>${E(r.title)}, ${E(r.artist)}</span><button type="button" data-i="${i}" aria-label="Putar lagi">▶</button></div>`).join('')||'<p>Belum ada riwayat.</p>');hist.onclick=e=>{const b=e.target.closest('button');if(b)P.play('Terakhir diputar',a.map(r=>({...r.track})),+b.dataset.i)}};
+const drawH=()=>{const a=rows().filter(r=>r.at).sort(SORT.last[1]).slice(0,5);hist.innerHTML='<h3>Terakhir diputar</h3>'+(a.map((r,i)=>`<div class="qrow" data-id="${E(rid(r))}"><span>${E(r.title)}, ${E(r.artist)}</span><button type="button" data-i="${i}" aria-label="Putar lagi">▶</button></div>`).join('')||'<p>Belum ada riwayat.</p>');hist.onclick=e=>{const b=e.target.closest('button[data-i]');if(b)P.play('Terakhir diputar',a.map(r=>({...r.track})),+b.dataset.i)}};
 bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=b.dataset.t,u=t==='Unduhan',dl=$('#mOffPub');P.showTab(6);mark(t);box.hidden=u;if(dl)dl.hidden=!u;b.scrollIntoView({block:'nearest',inline:'nearest'});if(u)return;main.set(t);P.reload?.().then(main.render)};
 P.onTab=k=>{if(k!==6)mark('');if(k===0)drawH()};
 const mount=()=>{const h=$('.mx [data-plm]');if(h&&!h.firstChild){h.append(mine.box);mine.render()}};
