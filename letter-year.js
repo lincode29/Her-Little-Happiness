@@ -32,7 +32,7 @@ count();
 f.addEventListener('input',e=>{if(e.target.id==='lyNewCat')return;count();save();say('')});
 $('lyOpen').onclick=()=>{f.hidden=false;$('lyDone').hidden=true;$('lyOpen').hidden=true;$('lyOpen').setAttribute('aria-expanded','true');t.focus()};
 $('lyClose').onclick=()=>{f.hidden=true;$('lyOpen').hidden=false;$('lyOpen').setAttribute('aria-expanded','false');$('lyOpen').focus()};
-addEventListener('offline',()=>say('Kamu sedang offline. Draf tersimpan di perangkat ini dan BELUM terkirim.'));
+addEventListener('offline',()=>say('Kamu sedang offline. Draf tersimpan di perangkat ini dan BELUM tersimpan.'));
 addEventListener('online',()=>say('Sudah online lagi. Tekan kirim kalau suratmu sudah siap.'));
 f.onsubmit=async e=>{
  e.preventDefault();if(busy)return;
