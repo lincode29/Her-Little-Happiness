@@ -21,7 +21,7 @@ function render(list=read()){
 $('lyList').onclick=e=>{
  const b=e.target.closest('[data-hapus]');if(!b)return;
  const i=+b.dataset.hapus,list=read(),r=list[i];if(!r)return;
- if(!confirm('Hapus salinan ini dari perangkat? Surat yang sudah terkirim tidak ikut terhapus.'))return;
+ if(!confirm('Hapus salinan ini dari perangkat? Surat yang sudah tersimpan tidak ikut terhapus.'))return;
  const sisa=list.filter((x,n)=>r.id?x.id!==r.id:n!==i);store(sisa);render(sisa);
 };
 render();
@@ -33,17 +33,17 @@ f.addEventListener('input',e=>{if(e.target.id==='lyNewCat')return;count();save()
 $('lyOpen').onclick=()=>{f.hidden=false;$('lyDone').hidden=true;$('lyOpen').hidden=true;$('lyOpen').setAttribute('aria-expanded','true');t.focus()};
 $('lyClose').onclick=()=>{f.hidden=true;$('lyOpen').hidden=false;$('lyOpen').setAttribute('aria-expanded','false');$('lyOpen').focus()};
 addEventListener('offline',()=>say('Kamu sedang offline. Draf tersimpan di perangkat ini dan BELUM tersimpan.'));
-addEventListener('online',()=>say('Sudah online lagi. Tekan kirim kalau suratmu sudah siap.'));
+addEventListener('online',()=>say('Sudah online lagi. simpan kalau suratmu sudah siap.'));
 f.onsubmit=async e=>{
  e.preventDefault();if(busy)return;
  const content=t.value;
  if(!content.trim())return say('Suratnya masih kosong. Tulis dulu sedikit, ya.');
  if(content.length>MAX)return say(`Surat melebihi ${MAX} karakter. Persingkat sedikit, tidak ada yang dipotong otomatis.`);
- if(!navigator.onLine){save();return say('Kamu sedang offline. Draf tersimpan, tetapi BELUM terkirim. Kirim lagi setelah terhubung internet.')}
- if(!C.url||!C.anonKey){save();return say('Pengiriman belum diaktifkan pemilik website. Suratmu tersimpan sebagai draf dan BELUM terkirim.')}
+ if(!navigator.onLine){save();return say('Kamu sedang offline. Draf tersimpan, tetapi BELUM tersimpan. Simpan lagi setelah terhubung internet.')}
+ if(!C.url||!C.anonKey){save();return say('Pengiriman belum diaktifkan pemilik website. Suratmu tersimpan sebagai draf dan BELUM tersimpan.')}
  const body={name:null,content,is_anonymous:true},s=JSON.stringify(body);
  if(s!==sig){sig=s;id=crypto.randomUUID()} save();
- busy=true;btn.disabled=true;say('Mengirim suratmu...');
+ busy=true;btn.disabled=true;say('Menyimpan suratmu...');
  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),20000);
  try{
   const r=await fetch(C.url+'/rest/v1/yearly_letters',{method:'POST',signal:ctl.signal,headers:{apikey:C.anonKey,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({id,...body})});
@@ -53,8 +53,8 @@ f.onsubmit=async e=>{
   const saved=store(list);
   f.reset();id=sig=null;try{localStorage.removeItem(K)}catch(e){}
   count();say('');f.hidden=true;$('lyOpen').hidden=false;$('lyDone').hidden=false;render(saved?list:read());
-  $('lyNote').textContent=saved?'':'Surat terkirim, tetapi salinannya tidak bisa disimpan di perangkat ini.';$('lyDone').focus();
- }catch(x){say('Surat belum bisa dipastikan terkirim. Drafmu aman, silakan coba kirim lagi.')}
+  $('lyNote').textContent=saved?'':'Surat tersimpan, tetapi salinannya tidak bisa disimpan di perangkat ini.';$('lyDone').focus();
+ }catch(x){say('Surat belum bisa dipastikan tersimpan. Drafmu aman, silakan coba simpan lagi.')}
  finally{clearTimeout(timer);busy=false;btn.disabled=false}
 };
 
