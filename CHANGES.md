@@ -83,3 +83,4 @@ Still outside this work: album/genre/year metadata, embedded cover art, admin pa
 - Musikku: tombol Semua sebaris dengan filter; aksi lagu Favorit, Antrean, Putar/Jeda (tengah), Putar selanjutnya, Playlist. Cache hlh-v20.
 - Musik Publik dan Diputar (antrean, terakhir diputar): Favorit, Antrean, Putar/Jeda, Putar selanjutnya, Playlist. Cache hlh-v21.
 - Perbaikan offline: cache versi lama dihapus, batas tunggu sinyal lemah, audio unduhan siap dalam ketukan yang sama. Cache hlh-v22.
+- Daftar Unduhan muncul walau internet mati tapi tersambung; terbuka otomatis saat offline; tombol Putar semua. Cache hlh-v23.
