@@ -423,3 +423,19 @@ input:not([type=range]):not([type=checkbox]),select,textarea{font:inherit;font-s
 .mx input:not([type=checkbox]),.mx select{box-sizing:border-box;width:100%;padding:10px 14px;margin:6px 0;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit}
 .mx form.mrow input{flex:1;min-width:0;width:auto}.mx fieldset{border:1px solid var(--line);border-radius:14px;margin:8px 0}.mx .chk{display:inline-block;margin:4px 12px 4px 0}
 .mx summary{cursor:pointer;font-weight:700}.mx [aria-pressed=true]{background:var(--pink)}
+
+/* ===== Games: perbaikan tampilan HP ===== */
+#dailyb summary{background:#fff;color:#3b1f52}
+@media (max-width:420px){
+#bedab .petak{gap:3px;margin-inline:-10px}
+#bedab .petak button{padding:0;min-width:0}
+#tkb .tiles{gap:5px}
+#tkb .tiles .huruf{width:38px;min-width:0;height:46px;padding:0;font-size:1.1rem}
+}
+
+/* ===== Games: kontrol pilihan seragam ===== */
+#tkb summary,#puzzleb summary{background:#fff;color:#3b1f52}
+label:has(>:is(#tkN,#tkCat,#pzN,#pzTh,#egP,#egLv,#egN,#dyLv,#dyN,#hcD,#pixP,#bPola,.a-n)){display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:290px;margin:8px auto;text-align:left}
+:is(#tkN,#tkCat,#pzN,#pzTh,#egP,#egLv,#egN,#dyLv,#dyN,#hcD,#pixP,#bPola,.a-n){width:150px!important;flex:none;min-height:40px;border-radius:999px!important;padding:6px 14px!important;margin:0!important}
+:is(#gm-emoji,#gm-math,#gm-english) .row:has(>[data-n]){display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:290px;margin-inline:auto}
+:is(#gm-emoji,#gm-math,#gm-english) .row>[data-n]{min-width:0;margin:0;padding-inline:0}
