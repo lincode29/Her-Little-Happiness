@@ -1344,11 +1344,11 @@ function art(){const e=[...new Intl.Segmenter().segment(THEME[P.th])].map(x=>x.s
  let s='';for(let y=0;y<4;y++)for(let x=0;x<4;x++)s+=`<rect x="${x*100}" y="${y*100}" width="100" height="100" fill="${c[(x+2*y+(y>1))%4]}"/><text x="${x*100+50}" y="${y*100+68}" font-size="${44+(x*y%3)*12}" text-anchor="middle">${e[(x+y*3)%e.length]}</text>`;
  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">${s}<path d="M0 ${260}Q200 80 400 300" fill="none" stroke="#b15bd6" stroke-width="10"/></svg>`)}")`}
 function gen(l){let q,a,why;
- if(l===2&&rnd()<.5){const s=shuf(['🌸','⭐','💗','🌙']).slice(0,3);q=[0,1,2,0,1,2,0].map(i=>s[i]);a=s[1];why='Tiga simbol berulang dengan urutan yang sama.';return{q,a,why,o:shuf(s)}}
- const s=R(1,9),d=R(2,6);let n;
+ if(l===2&&rnd()<.5){const s=shuf(['🌸','⭐','💗','🌙','🍀','🎀']).slice(0,3);q=[0,1,2,0,1,2,0].map(i=>s[i]);a=s[1];why='Tiga simbol berulang dengan urutan yang sama.';return{q,a,why,o:shuf(s)}}
+ const s=R(1,20),d=R(2,12);let n;
  if(l===1){n=i=>s+d*i;why=`Setiap langkah ditambah ${d}.`}
- else if(l===2){n=i=>60+s-d*i;why=`Setiap langkah dikurangi ${d}.`}
- else if(l===3){const m=R(2,3);n=i=>s*m**i;why=`Setiap angka dikali ${m}.`}
+ else if(l===2){n=i=>100+s-d*i;why=`Setiap langkah dikurangi ${d}.`}
+ else if(l===3){const m=R(2,3),t=(s-1)%13+1;n=i=>t*m**i;why=`Setiap angka dikali ${m}.`}
  else if(l===4){const e=d+R(1,4);n=i=>i%2?50-e*(i>>1):s+d*(i>>1);why=`Ada dua deret berselang-seling: posisi ganjil ditambah ${d}, posisi genap (mulai 50) dikurangi ${e}.`}
  else{n=i=>s+d*i*(i+1)/2;why=`Selisihnya terus naik: ${d}, ${2*d}, ${3*d}, dan seterusnya.`}
  q=[0,1,2,3,4,5].map(n);a=n(6);return{q,a,why,o:shuf([a,a+d,a-1,a+d+1])}}
@@ -1356,7 +1356,7 @@ function start(){const L=P.lv;P.mv=0;P.hn=0;P.done=0;P.sel=[];
  if((P.k==='jig'||P.k==='rel')){P.n=[3,4,5,6,8][L-1];const g=[...Array(P.n*P.n).keys()];do P.t=shuf(g);while(P.t.every((v,i)=>v===i));P.img=art()}
  else if(P.k==='num'){P.n=[3,3,4,4,5][L-1];const n=P.n;do{P.t=[...Array(n*n).keys()].map(i=>(i+1)%(n*n));let prev=-1;for(let m=[20,150,80,400,600][L-1];m--;){const z=P.t.indexOf(0),c=pick(near(z).filter(i=>i!==prev));[P.t[z],P.t[c]]=[P.t[c],P.t[z]];prev=z}}while(solved())}
  else if(P.k==='mat'){const set=shuf(PAIR[P.th]).slice(0,[3,4,6,8,10][L-1]);P.t=shuf(set.flatMap((x,id)=>{const[a,b]=x.split('=');return[{id,v:a},{id,v:b||a}]}));P.got=[]}
- else{P.qs=[];const seen=new Set();while(P.qs.length<5){const x=gen(L),k=x.q.join();if(!seen.has(k)){seen.add(k);P.qs.push(x)}}P.i=0;P.ok=0;P.ans=null}
+ else{P.qs=[];const seen=new Set();for(let i=0;P.qs.length<PN()&&i<3000;i++){const x=gen(i<1500?L:Math.max(1,L-1)),k=x.q.join();if(!seen.has(k)){seen.add(k);P.qs.push(x)}}P.i=0;P.ok=0;P.ans=null}
  draw()}
 const near=z=>{const n=P.n;return[z-n,z+n,z%n?z-1:-1,z%n<n-1?z+1:-1].filter(i=>i>=0&&i<n*n)};
 const solved=()=>P.k==='num'?P.t.every((v,i)=>v===(i+1)%P.t.length):(P.k==='jig'||P.k==='rel')?P.t.every((v,i)=>v===i):P.got.length===P.t.length;
@@ -1398,7 +1398,7 @@ rel:['Relaxing Puzzle','Susun warna dengan santai.','Ketuk dua kotak untuk menuk
 const TH={jig:THEME,mat:PAIR,word:{'Huruf acak':1,'Huruf hilang':1,'Susun kalimat':1},pic:{'Cari yang sama':1,'Bayangan':1,'Temukan bedanya':1,'Potongan hilang':1},log:{'Urutan tinggi':1,'Yang tidak sekelompok':1,'Hubungan benda':1}};
 const E3=['Easy','Normal','Hard'],PLV={jig:['Easy (9)','Normal (16)','Normal (25)','Hard (36)','Hard (64)'],num:['Easy 3×3','Easy+ 3×3','Normal 4×4','Normal+ 4×4','Hard 5×5'],mat:['1','2','3','4','5'],pat:['1','2','3','4','5'],word:E3,pic:E3,log:E3,rel:E3};
 pzSet=()=>{const[t,d,how]=PZ[P.k],th=TH[P.k];if(th&&!th[P.th])P.th=Object.keys(th)[0];
- box().innerHTML=`<h3>${t}</h3><p>${d}</p><details><summary>Cara bermain</summary><div><p>${how} Tombol Petunjuk membantu kalau bingung.</p></div></details>${th?`<label>Tema<select id="pzTh">${Object.keys(th).map(n=>`<option ${n===P.th?'selected':''}>${n}</option>`).join('')}</select></label>`:''}${isQ()?`<label>Jumlah soal<select id="pzN">${[10,15,20,25].map(n=>`<option ${n===PN()?'selected':''}>${n}</option>`).join('')}</select></label>`:''}<p>Pilih tingkat untuk mulai:</p><div class="row cen">${PLV[P.k].map((n,i)=>btn('lv',i+1,n,'btn')).join('')}</div>${btn('a','home','← Menu puzzle')}`};
+ box().innerHTML=`<h3>${t}</h3><p>${d}</p><details><summary>Cara bermain</summary><div><p>${how} Tombol Petunjuk membantu kalau bingung.</p></div></details>${th?`<label>Tema<select id="pzTh">${Object.keys(th).map(n=>`<option ${n===P.th?'selected':''}>${n}</option>`).join('')}</select></label>`:''}${isQ()||P.k==='pat'?`<label>Jumlah soal<select id="pzN">${[10,15,20,25].map(n=>`<option ${n===PN()?'selected':''}>${n}</option>`).join('')}</select></label>`:''}<p>Pilih tingkat untuk mulai:</p><div class="row cen">${PLV[P.k].map((n,i)=>btn('lv',i+1,n,'btn')).join('')}</div>${btn('a','home','← Menu puzzle')}`};
 const SEN=[['Aku minum air putih','Kami membaca buku baru','Ibu memasak sayur bayam','Adik bermain di taman','Kucing itu tidur nyenyak','Hari ini sangat cerah'],
 ['Setiap pagi aku menyiram bunga di halaman','Kakak sedang menulis jurnal di kamarnya','Kami berjalan santai sambil menikmati udara sore','Dia menabung sedikit demi sedikit untuk membeli sepeda','Perpustakaan sekolah buka setiap hari Senin sampai Jumat','Ayah memperbaiki kursi yang patah di teras'],
 ['Walaupun hujan turun deras, mereka tetap berangkat ke sekolah','Kita perlu beristirahat supaya tubuh dan pikiran kembali segar','Setelah menyelesaikan tugasnya, Rani membantu ibu menyiapkan makan malam','Jika kamu merasa lelah, tidak apa-apa mengambil jeda sebentar','Buku yang dipinjam dari perpustakaan harus dikembalikan tepat waktu','Semakin sering berlatih, semakin mudah kita memahami pelajaran']];
