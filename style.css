@@ -465,3 +465,24 @@ label:has(>:is(#tkN,#tkCat,#pzN,#pzTh,#egP,#egLv,#egN,#dyLv,#dyN,#hcD,#pixP,#bPo
 #farm button.on{background:#8d5a34;color:#fff}
 #farm button:disabled{opacity:.5}
 .farm-lama{margin-top:14px}
+
+/* ===== Games: kartu menu ===== */
+.hub-game{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:800px){.hub-game{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.hub-game .gcard{--a:#a8336b;--b:#5b2a86;background:linear-gradient(145deg,var(--a),var(--b));color:#fff;border:0;border-bottom:5px solid #0005;border-radius:20px;padding:14px;margin:0;text-align:left;transition:transform .15s}
+.hub-game .gcard :is(b,small,em){display:block;color:#fff}
+.hub-game .gcard span{background:#ffffff38;font-size:1.8rem}
+.hub-game .gcard em{margin-top:8px;font-style:normal;font-size:.72rem;background:#0004;border-radius:99px;padding:3px 8px}
+.hub-game .gcard:hover{transform:translateY(-3px)}
+.hub-game .gcard:active{transform:scale(.96)}
+.hub-game [data-sub="math"]{--a:#1565c0;--b:#283593}
+.hub-game [data-sub="english"]{--a:#00796b;--b:#004d60}
+.hub-game [data-sub="gardensec"]{--a:#3f7d20;--b:#6d4326}
+.hub-game [data-sub="moodgames"]{--a:#d81b60;--b:#8e1444}
+.hub-game [data-sub="stress"]{--a:#00838f;--b:#3f51a5}
+.hub-game [data-sub="tk"]{--a:#2e7d32;--b:#1b4d2a}
+.hub-game [data-sub="beda"]{--a:#c75100;--b:#8e2d0c}
+.hub-game [data-sub="puzzle"]{--a:#6a1b9a;--b:#38106b}
+.hub-game [data-sub="color"]{--a:#455a64;--b:#1c262b}
+.hub-game [data-sub="stars"]{--a:#303f9f;--b:#12164a}
+.hub-game [data-sub="daily"]{--a:#a84b14;--b:#5d2418}

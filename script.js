@@ -724,7 +724,7 @@ games:[['emoji','🔤','Emoji Guessing','Easy sampai Expert'],['math','➕','Mat
 edukasi:[['girltalk','📚','Girl Talk','Edukasi perempuan'],['progress','📈','My Happy Progress','Statistik dan kalender']]};
 const ach=()=>{const a=[];if(S.gh.length)a.push('🎮 Pemain pertama');if(S.gh.some(x=>x.p))a.push('💯 Ronde sempurna');if(S.gh.length>=10)a.push('🏅 10 permainan');if(S.g2.col.length>0)a.push('🌷 Bunga mekar');if(S.g2.dc.length>=3)a.push('🎀 Taman dihias');return a.join(' · ')||'belum ada, mulai bermain dulu ya ♡'};
 function renderMenu(g){
-  let h=`<div class="wrap"><h2>${GN[g]}<small>Pilih yang ingin kamu buka</small></h2>${g==='games'?papanHTML():''}<div class="hubg">${MN[g].map(m=>`<button class="gcard" data-go="${g}" data-sub="${m[0]}"><span>${m[1]}</span><b>${m[2]}</b><small>${m[3]}</small></button>`).join('')}</div>`;
+  let h=`<div class="wrap"><h2>${GN[g]}<small>Pilih yang ingin kamu buka</small></h2>${g==='games'?papanHTML():''}<div class="hubg ${g==='games'?'hub-game':''}">${MN[g].map(m=>`<button class="gcard" data-go="${g}" data-sub="${m[0]}"><span>${m[1]}</span><b>${m[2]}</b><small>${m[3]}</small></button>`).join('')}</div>`;
   if(g==='games')h+=`<div class="card" style="margin-top:22px"><h3>🏆 Skor terbaik</h3><p>${['emoji','math','english'].map(k=>k+': '+(S.best[k]||0)).join(' · ')}</p><p class="mini">Pencapaian: ${ach()}</p></div>`;
   $('#gmenu').innerHTML=h+'</div>';
 }
@@ -898,6 +898,7 @@ qzr();
 /* ---------- Engine permainan ---------- */
 const RT=['Yeay! Jawabanmu benar!',"Great job! You're doing amazing!",'Wah, kamu hebat!',"Keep going, you're doing great!"],WR=['Oops! Belum tepat, coba lagi!',"It's okay! Kamu masih bisa belajar."];
 const seedR=()=>{let a=dayNo>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+function samaTeks(x,y){const n=t=>String(t).toLowerCase().replace(/[’‘]/g,"'").replace(/-/g,' ').replace(/\.$/,'').trim();return n(x)===n(y)}
 function rondeUI(N){return`<p class="sub">Jumlah soal</p><div class="row cen">${[10,15,20,25].map(x=>`<button class="btn${x===N?'':' ghost'}" data-n="${x}">${x}</button>`).join('')}</div>`}
 function mExpert(){const t=R(0,2),a=R(6,25),b=R(6,25),c=R(3,12),d=R(3,12);let q,v,e;
  if(t===0){v=a*b-c*d;q=`${a} × ${b} − ${c} × ${d} = ?`;e=`${a*b} − ${c*d} = ${v}.`}
@@ -919,7 +920,7 @@ function game(k,title,cats,extra){
   const chk=auto=>{if(ST.lock)return;const q=ST.q[ST.i];let v='';
     if(q.in)v=(el.querySelector('#gi').value||'').trim().replace(',','.');else if(ST.sel!=null)v=q.o[ST.sel];
     if(!v&&!auto){toast('Pilih atau isi jawabanmu dulu 🌷');return}
-    ST.lock=true;clearInterval(tm);const ok=!!v&&(v.toLowerCase().replace(/[’‘]/g,"'").replace(/\.$/,'')===q.a.toLowerCase()||(!!q.in&&+v===+q.a));let bn='';
+    ST.lock=true;clearInterval(tm);const ok=!!v&&(samaTeks(v,q.a)||(!!q.in&&+v===+q.a));let bn='';
     seru(ok);if(ok){ST.ok++;ST.st++;ST.bs=Math.max(ST.bs,ST.st);ST.sc+=10;if(ST.st>=3){ST.sc+=5;bn=' (+5 bonus beruntun!)'}if(q.w&&!S.vc.includes(q.w))S.vc.push(q.w)}else ST.st=0;
     ok?bunyi(660,880):bunyi(220,165);
     el.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(q.o[j]===q.a)b.classList.add('ok');else if(j===ST.sel)b.classList.add('bad')});
@@ -1410,7 +1411,7 @@ const ANA=[['Burung:sarang = Lebah:?|sarang lebah|kandang|kolam','Panas:dingin =
 const Q={};
 const take=(key,bank,n=5)=>{let q=Q[key]||[];if(q.length<n)q=q.concat(shuf(bank.filter(x=>!q.includes(x))));Q[key]=q.slice(n);return q.slice(0,n)};
 const mc=(q,a,wrong,why,tip)=>({q,a,o:shuf([a,...wrong]),why,tip});
-function words(th,l){if(th==='Susun kalimat')return take('s'+l,SEN[l],PN()).map(s=>{const w=s.split(' '),bad=new Set();while(bad.size<2){const x=shuf(w).join(' ');if(x!==s)bad.add(x)}return mc('Susunan mana yang benar?<br><small>'+shuf(w).join(' / ')+'</small>',s,[...bad],'Kalimat itu mengikuti urutan yang wajar: '+s+'.',`Kalimatnya diawali "${w[0]}".`)});
+function words(th,l){if(th==='Susun kalimat')return take('s'+l,SEN[l],PN()).map(s=>{const w=s.split(' '),bad=new Set();for(let i=0;i<300&&bad.size<2;i++){const y=shuf(w);if(y.every((t,j)=>!j||!s.includes(y[j-1]+' '+t)))bad.add(y.join(' '))}return mc('Susunan mana yang benar?<br><small>'+shuf(w).join(' / ')+'</small>',s,[...bad],'Kalimat itu mengikuti urutan yang wajar: '+s+'.',`Kalimatnya diawali "${w[0]}".`)});
  const all=tkBank('Campuran',l,25).map(x=>x.split(':'));
  return take(th+l,all.map(x=>x.join(':')),PN()).map(x=>x.split(':')).map(([w,h])=>{const others=shuf(all.filter(x=>x[0]!==w)).slice(0,3).map(x=>x[0]);let q;
   if(th==='Huruf acak'){let s;do s=shuf([...w]).join(' ');while(s.replace(/ /g,'')===w);q=`${s}<br><small>Petunjuk: ${h}</small>`}
@@ -1466,7 +1467,7 @@ beda=m=>{const p=take('bd',BD,1)[0],n=R(0,15);$('#bedab').innerHTML=`<p>Ketuk sa
 beda();
 
 /* ===== Panduan tiap game ===== */
-const GUIDE={emoji:'Pilih tingkat, tebak arti gabungan emoji, lalu baca hasilnya.',math:'Pilih jenis permainan dan tingkat. Pilih atau ketik jawaban, lalu periksa. Skor muncul di atas soal.',english:'Pilih jenis permainan dan tingkat. Jawab satu per satu, lalu baca penjelasannya.',gardensec:'Ikuti tombol tutorial di dalam taman untuk menanam dan merawat bunga.',moodgames:'Pilih permainan, tekan tombol mulai, lalu ketuk sesuai petunjuk. Santai saja.',stress:'Pecahkan gelembung, ikuti irama napas, atau tulis kekhawatiran lalu lepaskan. Berhenti kapan saja.',fun:'Tersedia game klasik. Ikuti petunjuk di tiap kartu.',beda:'Cari satu simbol yang berbeda di antara 16 kotak. Setelah benar, muncul tantangan baru.'};
+const GUIDE={emoji:'Pilih jumlah soal dan tingkat, lalu tebak arti emoji. Di Expert, ketik sendiri jawabannya dengan bantuan huruf awal.',math:'Pilih jenis permainan dan tingkat. Pilih atau ketik jawaban, lalu periksa. Skor muncul di atas soal.',english:'Pilih jenis permainan dan tingkat. Jawab satu per satu, lalu baca penjelasannya.',gardensec:'Pilih alat, lalu ketuk petak tanah: Cangkul, Tanam, Siram, tunggu tumbuh, lalu Panen. Siram lagi kalau muncul tanda air, dan basmi hama kalau ada ulat. Koin panen dipakai membeli benih.',moodgames:'Pilih permainan, tekan tombol mulai, lalu ketuk sesuai petunjuk. Santai saja.',stress:'Pecahkan gelembung atau coba Misi warna, ikuti irama napas, ambil Kartu Tenang, atau tulis kekhawatiran lalu lepaskan. Berhenti kapan saja.',fun:'Tersedia game klasik. Ikuti petunjuk di tiap kartu.',beda:'Pilih panjang sesi dan tingkat, lalu cari satu simbol yang berbeda. Makin tinggi tingkatnya, makin banyak kotaknya dan makin singkat waktunya.'};
 for(const k in GUIDE){const h=$('#'+k+' h2');if(h)h.insertAdjacentHTML('afterend',`<details><summary>📖 Panduan bermain</summary><div><p>${GUIDE[k]}</p></div></details>`)}
 
 /* ===== Self-Care Girl Quiz: 15 pertanyaan dalam 6 bagian ===== */
@@ -4520,7 +4521,7 @@ tkMenu()})();
 
 /* ===== Games: ronde dan variasi Puzzle ===== */
 function PN(){return P.size||10}
-function pzOdd(l){let a,b;do[a,b]=shuf(['Hewan','Makanan','Profesi','Benda']);while([a,b].sort().join()==='Hewan,Makanan');const W=c=>shuf(tkBank(c,l,8).map(x=>x.split(':')[0])),g=W(a).slice(0,3),x=W(b)[0];return mc('Mana yang tidak sekelompok?',x,g,`${g.join(', ')} termasuk ${a.toLowerCase()}, sedangkan ${x} termasuk ${b.toLowerCase()}.`,'Cari kelompok yang sama pada tiga kata.')}
+function pzOdd(l,k=3){let a,b;do[a,b]=shuf(['Hewan','Makanan','Profesi','Benda']);while([a,b].sort().join()==='Hewan,Makanan');const W=c=>shuf(tkBank(c,l,8).map(x=>x.split(':')[0])),g=W(a).slice(0,k),x=W(b)[0];return mc('Mana yang tidak sekelompok?',x,g,`${g.join(', ')} termasuk ${a.toLowerCase()}, sedangkan ${x} termasuk ${b.toLowerCase()}.`,'Cari kelompok yang sama pada tiga kata.')}
 SEN.forEach((bank,l)=>{for(const s of 'Aku,Ibu,Ayah,Kakak,Adik,Nenek,Kakek,Kami,Mereka,Dia'.split(','))for(const p of 'membaca buku,menulis surat,minum teh hangat,makan buah segar,melipat baju,menggambar bunga,merapikan meja,menyanyikan lagu,merawat tanaman,mencuci piring'.split(','))for(const t of l?['di rumah','di teras','di kamar','di halaman','di ruang tamu','di rumah nenek']:[''])for(const w of l>1?['Pada pagi hari','Pada sore hari','Setiap akhir pekan','Setelah hujan reda']:[''])bank.push([w,w?s.replace(/^(Aku|Kami|Mereka|Dia)$/,m=>m.toLowerCase()):s,p,t].filter(Boolean).join(' '))});
 const pics1=pics;pics=(th,l)=>{const m=new Map();for(let i=0;i<30&&m.size<PN();i++)pics1(th,l).forEach(x=>m.set(x.q+x.a,x));return[...m.values()].slice(0,PN())};
 const logic1=logic;logic=(th,l)=>{const m=new Map(),add=x=>m.set(x.a+x.q,x);
@@ -4547,7 +4548,7 @@ while(m.size<dyN){const a=r(6,30),b=r(2,9),c=r(2,9),d=r(2,9),t=m.size%3,k=DYL.in
 [[`${a} + ${b} × ${c}`,a+b*c],[`${a} × ${b} − ${c}`,a*b-c],[`${b*c} ÷ ${b} + ${a}`,c+a]],
 [[`${a} × ${b} + ${c} × ${d}`,a*b+c*d],[`(${a} + ${b}) × ${c}`,(a+b)*c],[`${b*c*d} ÷ ${b} − ${a}`,c*d-a]],
 [[`(${a} + ${b}) × ${c} − ${d} × ${b}`,(a+b)*c-d*b],[`${a}² − ${b} × ${c}`,a*a-b*c],[`(${a*c} ÷ ${c} + ${d}) × ${b}`,(a+d)*b]]][k][t];
-m.set(q,[q,v,`${q} = ${v}. Kerjakan kurung dan pangkat dulu, lalu kali dan bagi, baru tambah dan kurang.`])}
+if(v>=0)m.set(q,[q,v,`${q} = ${v}. Kerjakan kurung dan pangkat dulu, lalu kali dan bagi, baru tambah dan kurang.`])}
 dy={i:0,ok:0,q:[...m.values()]};dask()};
 const dask1=dask;dask=msg=>{dask1(msg);if(dy.i===0||!dy.q[dy.i])$('#dailyb').insertAdjacentHTML('afterbegin',`<label>Tingkat<select id="dyLv">${DYL.map(x=>`<option value="${x}" ${x===dyLv?'selected':''}>${x[0].toUpperCase()+x.slice(1)}</option>`).join('')}</select></label><label>Jumlah soal<select id="dyN">${[10,15,20,25].map(n=>`<option ${n===dyN?'selected':''}>${n}</option>`).join('')}</select></label>`)};
 $('#dailyb').addEventListener('change',e=>{if(e.target.id==='dyLv')dyLv=e.target.value;else if(e.target.id==='dyN')dyN=+e.target.value;else return;daily()});
@@ -4562,7 +4563,7 @@ box.previousElementSibling.onclick=()=>{const n=box.children.length||30,pos=R(0,
 const lama=box.onclick;box.onclick=e=>{const b=e.target.closest('.bub[data-w]');if(!b)return lama(e);if(b.classList.contains('pop'))return;if(+b.dataset.w!==misi){$('#bubN').textContent=`Cari yang ${W[misi][0]} saja.`;return}b.classList.add('pop');b.style.opacity=.25;bunyi(600);const k=box.querySelectorAll(`[data-w="${misi}"]:not(.pop)`).length;$('#bubN').textContent=k?`Warna ${W[misi][0]}: sisa ${k}`:'Misi selesai! 🫧';if(!k){mark();save()}}})();
 
 /* ===== Games: tingkat Expert (ketik jawaban) dan Daily English ===== */
-const pola=a=>a.replace(/[^ ]/g,(c,i)=>i?'•':c);
+const pola=a=>a.replace(/[^ -]/g,(c,i)=>i?'•':c);
 function emX(){return[...EM.normal,...EM.hard].map(t=>t.split('|')).filter(x=>x[3]).map(x=>({q:`${x[0]}<br><small>Ketik jawabannya: ${pola(x[1])}</small>`,a:x[1],in:1,e:x[2]}))}
 {const v=enCats.Vocabulary,lama=v.pool;v.lv=[...L3,'expert'];v.pool=lv=>lv!=='expert'?lama(lv):['normal','hard'].flatMap(l=>lama(l)).flatMap(x=>{const m=x.q.match(/^Apa arti “([A-Za-z]+)”\?$/);if(!m)return[];const en=m[1].toLowerCase(),id=x.a.toLowerCase();return[{q:`Ketik bahasa Inggris dari “${id}”<br><small>${pola(en)}</small>`,a:en,in:1,e:`${en} = ${id}.`,w:en}]});
 const d=enCats['Daily English Challenge'];d.d='10–25 kata hari ini, bonus +20';d.pool=()=>L3.flatMap(l=>EN.Vocabulary[l]).map((t,i)=>[t,Math.imul((i+1)^(dayNo*7919),2654435761)>>>0]).sort((a,b)=>a[1]-b[1]).slice(0,25).map(([t])=>{const[p,o,e,w]=t.split('|'),op=o.split(';');return{q:p,o:shuf(op),a:op[0],e,w}})}
@@ -4570,10 +4571,11 @@ const d=enCats['Daily English Challenge'];d.d='10–25 kata hari ini, bonus +20'
 /* ===== Games: Expert untuk English lain dan Puzzle kuis ===== */
 for(const n of ['Grammar','Sentence','Spelling','Riddles']){const v=enCats[n],lama=v.pool;v.lv=[...L3,'expert'];v.pool=lv=>lv!=='expert'?lama(lv):['normal','hard'].flatMap(l=>lama(l)).flatMap(x=>{const salah=shuf(x.o.filter(o=>o!==x.a))[0],a=x.a.replace(/\.$/,'');let p=x.q;
 if(a.includes(',')||((n==='Grammar'||n==='Riddles')&&a.includes(' '))||(n==='Grammar'&&!p.includes('___')))return[];
-if(n==='Spelling')p=`Tulis ejaan yang benar untuk “${salah}”`;if(n==='Sentence')p=`Perbaiki kalimat ini:<br>${salah}`;
+if((n==='Sentence'||n==='Spelling')&&!/^Pilih (kalimat|ejaan) yang benar/.test(x.q))return[];const art=(x.q.match(/\(arti:.*\)/)||[''])[0];if(/look(ing)? forward/i.test(a))return[];
+if(n==='Spelling')p=`Tulis ejaan yang benar untuk “${salah}” ${art}`;if(n==='Sentence')p=`Perbaiki kalimat ini ${art}:<br>${salah}`;
 return[{q:`${p}<br><small>${pola(a)}</small>`,a,in:1,e:x.e,w:x.w}]})}
 ['word','pic','log'].forEach(k=>PLV[k]=[...PLV[k].slice(0,3),'Expert']);
-{const w3=words;words=(th,l)=>w3(th,l===3&&th==='Susun kalimat'?2:l);const g3=logic;logic=(th,l)=>g3(th,l===3&&th!=='Urutan tinggi'?2:l)}
+{const w3=words;words=(th,l)=>w3(th,l);const g3=logic;logic=(th,l)=>g3(th,l===3&&th!=='Urutan tinggi'?2:l)}
 
 /* ===== Games: ganti emoji yang terlalu baru untuk HP lama ===== */
 (()=>{const baru=[...'🪼🫏🫎🪿🪭🪮🪈🪇🫚🫛🫘🫗🫙🛝🛞🛟🪬🩻🩼🫧🪩🪫🪺🪸'];let n=0;
@@ -4607,13 +4609,13 @@ function lencana(){return[['a','🌱','Langkah awal',s=>s.benar>=1],['b','🔥',
 function dataSeru(){return S.seru||(S.seru={xp:0,benar:0,best:0,l:[]})}
 function melayang(t){let w=document.getElementById('seruW');if(!w){w=document.createElement('div');w.id='seruW';w.setAttribute('aria-live','polite');document.body.append(w)}const p=document.createElement('p');p.textContent=t;w.append(p);while(w.children.length>2)w.firstChild.remove();setTimeout(()=>p.remove(),1500)}
 function hujan(){const d=document.createElement('div');d.className='seru-hujan';for(let i=0;i<30;i++){const e=document.createElement('span');e.textContent=pick(['🎉','✨','💗','⭐','🌸']);e.style.cssText=`left:${R(0,94)}%;animation-delay:${R(0,400)}ms;font-size:${R(16,30)}px`;d.append(e)}document.body.append(d);setTimeout(()=>d.remove(),2200)}
-function seru(ok){const s=dataSeru();if(!ok){if(kombo>=3)melayang('Kombo putus, ayo lagi! 💪');kombo=0;if(navigator.vibrate)navigator.vibrate(60);return}
+function seru(ok){catatGame(ok);const s=dataSeru();if(!ok){if(kombo>=3)melayang('Kombo putus, ayo lagi! 💪');kombo=0;if(navigator.vibrate)navigator.vibrate(60);return}
 kombo++;s.benar++;s.best=Math.max(s.best,kombo);const dapat=10+Math.min(kombo-1,5)*2,lv=Math.floor(s.xp/200);s.xp+=dapat;let pesta=kombo%5===0;
 melayang(`+${dapat} XP${kombo>1?` · Kombo x${kombo} 🔥`:''}`);
 if(Math.floor(s.xp/200)>lv){melayang(`Naik ke Level ${lv+2}! 🎉`);pesta=true}
 for(const[id,e,n,syarat]of lencana())if(!s.l.includes(id)&&syarat(s)){s.l.push(id);melayang(`Lencana baru: ${e} ${n}`);pesta=true}
 if(pesta){hujan();bunyi(523,659,784)}save()}
-function papanHTML(){const s=S.seru||{xp:0,benar:0,best:0,l:[]};return`<div class="seru-papan"><b>⭐ Level ${Math.floor(s.xp/200)+1}</b> · ${s.xp%200}/200 XP<progress max="200" value="${s.xp%200}"></progress><small>Jawaban benar: ${s.benar} · Kombo terbaik: ${s.best}</small><div class="seru-lencana">${lencana().map(([id,e,n])=>`<span class="${s.l.includes(id)?'':'kunci'}">${e}<i>${n}</i></span>`).join('')}</div></div>`}
+function papanHTML(){setTimeout(hiasKartu);const s=S.seru||{xp:0,benar:0,best:0,l:[]};return`<div class="seru-papan"><b>⭐ Level ${Math.floor(s.xp/200)+1}</b> · ${s.xp%200}/200 XP<progress max="200" value="${s.xp%200}"></progress><small>Jawaban benar: ${s.benar} · Kombo terbaik: ${s.best}</small><div class="seru-lencana">${lencana().map(([id,e,n])=>`<span class="${s.l.includes(id)?'':'kunci'}">${e}<i>${n}</i></span>`).join('')}</div></div>`}
 
 /* ===== Games: Virtual Garden — kebun realistis ===== */
 (()=>{const gd=document.getElementById('gd');if(!gd||!document.createElement('canvas').getContext('2d'))return;
@@ -4677,3 +4679,42 @@ maju();hud();
 (function putar(t){if(cv.offsetParent)gambar(t||0);requestAnimationFrame(putar)})();
 setInterval(()=>{if(!cv.offsetParent)return;maju();for(const p of F.pl)if(p.k&&!p.h&&p.g>.2&&p.g<.9&&Math.random()<.004){p.h=1;info('Ada hama! Pakai Basmi hama.')}
 if(Date.now()>hujanS&&Math.random()<.006){hujanS=Date.now()+8000;F.pl.forEach(p=>p.a=Date.now()+45000);info('🌧️ Hujan turun, semua petak tersiram.')}if(++n%5===0)save()},1000)})();
+
+/* ===== Games: analogi, kalimat Expert, kartu tenang ===== */
+const REL=['Gunting:memotong,Pensil:menulis,Sapu:menyapu,Kuas:melukis,Palu:memaku,Jarum:menjahit,Cangkul:mencangkul,Setrika:menyetrika,Penghapus:menghapus,Kamera:memotret,Termometer:mengukur suhu,Timbangan:menimbang,Penggaris:mengukur panjang,Kompor:memasak,Handuk:mengeringkan badan,Payung:berteduh dari hujan,Sikat gigi:membersihkan gigi,Kipas:mendinginkan udara,Senter:menerangi jalan',
+'Lebah:sarang lebah,Kuda:istal,Sapi:kandang sapi,Laba-laba:jaring,Beruang:gua,Ayam:kandang ayam,Anjing:rumah anjing,Ikan:air,Cacing:tanah,Unta:gurun',
+'Guru:sekolah,Dokter:rumah sakit,Koki:dapur,Petani:sawah,Nelayan:laut,Pilot:kokpit,Hakim:pengadilan,Pustakawan:perpustakaan,Apoteker:apotek,Masinis:lokomotif,Montir:bengkel,Kasir:meja kasir,Aktor:panggung,Penambang:tambang,Peneliti:laboratorium',
+'Penulis:novel,Komposer:lagu,Pelukis:lukisan,Pemahat:patung,Penjahit:pakaian,Arsitek:denah,Tukang roti:roti,Penenun:kain,Perajin gerabah:tembikar,Penyair:puisi,Sutradara:film,Fotografer:foto,Wartawan:berita,Programmer:aplikasi,Peternak:hewan ternak',
+'Gandum:tepung terigu,Kedelai:tempe,Susu:keju,Kapas:benang katun,Pasir:kaca,Tanah liat:batu bata,Kayu:kertas,Tebu:gula,Air laut:garam,Kelapa:santan,Singkong:tapioka,Kakao:cokelat,Ulat sutra:sutra,Lateks:karet,Padi:beras'];
+function pzAna(l){const[p,q,...sisa]=shuf(REL[pick([[0],[1,2],[3,4],[1,2,3,4]][l])].split(',').map(x=>x.split(':'))),i=l===3?0:1;
+return mc(l===3?`? : ${p[1]} = ${q[0]} : ${q[1]}`:`${q[0]} : ${q[1]} = ${p[0]} : ?`,p[i],sisa.slice(0,3).map(x=>x[i]),`${p[0]} : ${p[1]}, sama seperti ${q[0]} : ${q[1]}.`,'Cari hubungan pada pasangan yang lengkap.')}
+{const g4=logic;logic=(th,l)=>{const ana=th==='Hubungan benda';if(!ana&&!(th==='Yang tidak sekelompok'&&l===3))return g4(th,l);
+const m=new Map();if(ana&&l<3)g4(th,l).slice(0,3).forEach(x=>m.set(x.q+x.a,x));while(m.size<PN()){const x=ana?pzAna(l):pzOdd(3,4);m.set(x.q+x.a,x)}return shuf([...m.values()]).slice(0,PN())}}
+SEN[3]=SEN[2].filter(t=>!/adik/i.test(t)).map((t,i)=>t+' '+['bersama Adik','bersama teman','dengan gembira'][i%3]);
+(()=>{const A='Tarik napas pelan tiga kali|Sebutkan tiga benda berwarna biru|Dengarkan tiga suara berbeda|Regangkan bahu pelan-pelan|Tulis satu hal yang kamu syukuri|Lemaskan rahang dan dahimu|Lihat ke kejauhan sebentar|Rapikan satu benda kecil|Usap telapak tangan sampai hangat|Hitung mundur dari 20 dengan santai|Senandungkan lagu favoritmu|Buat coretan bebas|Ucapkan satu kalimat baik untuk dirimu|Rasakan telapak kakimu di lantai|Ingat satu momen yang membuatmu tersenyum|Putar pergelangan tangan perlahan|Pejamkan mata sebentar|Amati satu benda dengan teliti|Sebutkan tiga hal yang bisa kamu sentuh|Luruskan punggung dan longgarkan pundak'.split('|'),
+B='sebelum membuka ponsel lagi|sebelum tidur|saat baru bangun|di sela tugas|sebelum mulai belajar|setelah mandi|setelah makan|saat menunggu|di dekat jendela|di teras|di kamarmu|di meja belajar|di tempat yang teduh|di halaman|di ruang keluarga|di pagi hari|di siang hari|di sore hari|di malam hari|saat hujan|saat merasa lelah|saat merasa tegang|sebelum berangkat|sepulang beraktivitas|di akhir pekan'.split('|');
+const k=$('#bub').closest('.card')||$('#bub').parentElement;
+k.insertAdjacentHTML('afterend',`<div class="card" id="tenang"><h3>🍃 Kartu Tenang</h3><p id="tnT" aria-live="polite">Ambil satu kartu, lakukan sesantai mungkin.</p><button type="button" class="btn" data-t="ambil">Ambil kartu</button> <button type="button" class="btn ghost" data-t="ok">Sudah kulakukan</button><p class="mini" id="tnN">Selesai: ${S.tenang||0} kartu</p></div>`);
+let ada=false;$('#tenang').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;if(b.dataset.t==='ambil'){$('#tnT').textContent=`${pick(A)} ${pick(B)}.`;ada=true}else if(ada){ada=false;S.tenang=(S.tenang||0)+1;save();$('#tnN').textContent=`Selesai: ${S.tenang} kartu`;$('#tnT').textContent='Bagus. Ambil kartu lain kalau mau.'}}})();
+
+/* ===== Games: kartu menu dan statistik per game ===== */
+var gameAktif='';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sub]');if(b)gameAktif=b.dataset.sub},true);
+function catatGame(ok){if(!gameAktif)return;const s=dataSeru(),g=s.g||(s.g={}),x=g[gameAktif]||(g[gameAktif]=[0,0]);x[ok?0:1]++}
+function hiasKartu(){document.querySelectorAll('.hub-game .gcard').forEach(k=>{const id=k.dataset.sub,x=((S.seru||{}).g||{})[id];let t='✨ Belum dimainkan';
+if(id==='gardensec'){if(S.farm)t=`🧺 ${S.farm.panen} panen`}else if(id==='stress'){if(S.tenang)t=`🍃 ${S.tenang} kartu tenang`}else if(x)t=id==='moodgames'?`💗 ${x[0]} tangkapan`:`✓ ${x[0]} benar · ${Math.round(x[0]*100/(x[0]+x[1]))}%`;
+let e=k.querySelector('em');if(!e){e=document.createElement('em');k.append(e)}e.textContent=t})}
+(()=>{const T={
+easy:'🍢🐔Sate ayam,🍢🐐Sate kambing,🍢🐄Sate sapi,🥣🐄Sup daging,🥣🌽Sup jagung,🥣🍓Sop buah,🍧🍇Es campur,🍨🥑Es alpukat,🍨🥭Es mangga,🧊☕Es kopi,🧊🥛Es susu,🍵🍯Teh madu,🍵🍋Teh lemon,🥛🍓Susu stroberi,🥛🍯Susu madu,🥛🫘Susu kedelai,🍞🥜Roti kacang,🍞🥥Roti kelapa,🎂🍫Kue cokelat,🎂🍓Kue stroberi,🍰🥕Kue wortel,🥧🍎Pai apel,🍮🥭Puding mangga,🍮🍫Puding cokelat,🍌🥛Susu pisang,🍠🔥Ubi bakar,🥔🔥Kentang rebus,🌽🧀Jagung keju,🍜🐄Bakso kuah,🍚🥥Nasi uduk,🍚🟡Nasi kuning,🍚🔥Nasi bakar,🐟🍳Ikan goreng,🥬🍲Sayur bayam,🥕🍲Sayur sop,🍳🍅Telur tomat,🥒🥗Salad timun,🍉🥤Jus semangka,🍈🥤Jus melon,🍍🥤Jus nanas,🐦🐪Burung unta,🐟⚔️Ikan pedang,🐈🌳Kucing hutan,🦅🌊Elang laut,🐕🌊Anjing laut,🐷🌳Babi hutan,🐔🌳Ayam hutan,🐝🌳Lebah hutan,🐜🔥Semut api,🐟🦁Ikan singa,🐸🌳Katak pohon,🐍💧Ular air,🐢🌊Penyu laut,🐎⚔️Kuda perang,🐄🥩Daging sapi,🐐🥩Daging kambing,🐔🥩Daging ayam,🐔🪶Bulu ayam,🐑🧶Bulu domba,🌳🏠Rumah pohon,🪵🏠Rumah kayu,🧱🏠Rumah bata,🌳🍃Daun pohon,🍌🍃Daun pisang,🌴🍃Daun kelapa,🌹🌿Tangkai mawar,🌸💧Air mawar,🌾🍚Beras putih,🥥🛢️Minyak kelapa,🌽🛢️Minyak jagung',
+normal:'✂️💈Tukang cukur,🪚🪵Tukang kayu,🧱👷Tukang bangunan,🧵👩Tukang jahit,🔧🛵Bengkel motor,🔧🚗Bengkel mobil,📮🚶Tukang pos,🍜🛒Gerobak bakso,🧹🛣️Tukang sapu,👨‍🌾🐄Peternak sapi,👨‍🌾🐔Peternak ayam,🚢👨‍✈️Nakhoda kapal,🚂👨‍✈️Masinis kereta,🚌🧑‍✈️Sopir bus,🚚🧑‍✈️Sopir truk,👨‍🏫🎹Guru musik,👩‍🏫🎨Guru seni,👩‍🏫🧮Guru matematika,🩺👶Dokter anak,🩺👁️Dokter mata,📷🧍Juru foto,🗣️🎤Pembawa acara,⚽🧤Penjaga gawang,🏊🛟Penjaga pantai,🏠👮Satpam rumah,📚🧑Pustakawan sekolah,🖌️🧱Mengecat dinding,🔨🖼️Memasang pigura,🪣🚗Mencuci mobil,🐕🚶Mengajak anjing jalan,🐟🍽️Memberi makan ikan,🌳🌱Menanam pohon,🗑️♻️Daur ulang sampah,📦🎁Membungkus kado,✉️📮Mengirim surat,💵🏦Menabung di bank,🛒🥦Belanja sayur,👕🔥Menyetrika baju,🛏️🧹Merapikan tempat tidur,🪥🌙Sikat gigi malam,🧼✋Cuci tangan,📖😴Membaca sebelum tidur,✏️📝Mengerjakan tugas,🧑‍🤝‍🧑📚Belajar kelompok,🏫🚌Berangkat sekolah,🏠🚶Pulang ke rumah,🌧️🏃Lari kehujanan,☀️🧺Menjemur pakaian,🔥🍢Membakar sate,🎂🕯️Tiup lilin,🎈🏠Dekorasi pesta,🎁😲Kado kejutan,📸👨‍👩‍👧Foto keluarga,🍽️👨‍👩‍👧Makan bersama,🌳🧺Piknik di taman,🎣🏞️Memancing di sungai,🚣🏞️Mendayung di danau,🐎🏃Balap kuda,🚗🏁Balap mobil,🛵🏁Balap motor,🏊🥇Lomba renang,🏃🥇Lomba lari,🎤🏆Lomba menyanyi,⚽🥅Mencetak gol,🏸🏆Juara bulu tangkis,🚦🚶Menyeberang jalan,⛽🚗Isi bensin,🔑🚪Membuka pintu,💡🔌Menyalakan lampu,📺🛋️Menonton televisi,🎧🎵Mendengarkan musik,🌟🔭Mengamati bintang,🌱🌞Pertumbuhan tanaman',
+hard:'🖐️🧊Tangan dingin,👣📏Langkah panjang,👂🔥Telinga panas,❤️🔥Semangat membara,🧠🔥Otak panas,❤️🧊Hati beku,❤️💔Hati hancur,❤️🪶Hati lembut,👄🔒Rahasia rapat,👁️🔥Mata merah,🦶🪨Kaki batu,✋🕊️Tangan terbuka,🌙👤Orang malam,🐓🌅Bangun pagi buta,🐌🚶Jalan lambat,🐇💨Lari kencang,🐘🧠Ingatan gajah,🦊🧠Akal rubah,🐝💼Sibuk seperti lebah,🦁❤️Berhati singa,🐔❤️Bernyali ayam,🐢⏳Selambat kura-kura,⚡🏃Secepat kilat,🪨💪Sekuat batu,☁️💭Angan-angan,🌉🤝Jembatan persahabatan,🌱🌳Tumbuh dewasa,🌧️➡️🌈Badai pasti berlalu,🌊⛵Mengarungi hidup,🚪🌟Pintu rezeki,🗝️❤️Kunci hati,📖🔚Akhir cerita,🕯️🌑Cahaya dalam gelap,🧵🪡Benang merah,🔥🌾Api dalam sekam,💧🍃Air di daun talas,🦜🗣️Membeo,🐑🐑🐑Ikut-ikutan,🪞🧍Mawas diri,⚖️🤝Berlaku adil'};
+const semua=[...Object.values(EM),...Object.values(FC)].flat(),adaA=new Set(semua.map(t=>t.split('|')[1].toLowerCase())),adaE=new Set(semua.map(t=>t.split('|')[0]));
+for(const lv in T)for(const item of T[lv].split(',')){const[,e,a]=item.match(/^(.*?)([A-Z].*)$/u);if(adaA.has(a.toLowerCase())||adaE.has(e))continue;adaA.add(a.toLowerCase());adaE.add(e);FC[lv].push(`${e}|${a}`)}
+egNew()})();
+(()=>{const T={
+easy:'🍢🐟Sate ikan,🥣🐟Sup ikan,🍲🍄Sup jamur,🍜🦐Mi udang,🍚🦐Nasi goreng udang,🍚🥚Nasi telur,🍞🥚Roti telur,🍞🍓Roti stroberi,🍞🍯Roti madu,🎂🥥Kue kelapa,🍰🍌Bolu pisang,🍨🥥Es krim vanila kelapa,🍧🍓Es serut stroberi,🥤🥥Jus kelapa muda,🥤🍅Jus tomat,🥤🍋Jus lemon,🍵🫚Teh jahe,☕🫚Kopi jahe,🥛🫚Susu jahe,🍌🧀Pisang keju,🍠🧀Ubi keju,🍟🧀Kentang keju,🌽🥛Jagung susu,🐟🥫Ikan kaleng,🍄🍳Jamur goreng,🥔🍳Kentang goreng crispy,🍆🍳Terong goreng,🐟🧂🔥Ikan asin bakar,🥜🍫Cokelat kacang,🍯🍋Madu lemon,🐠🪸Ikan karang,🦈🐋Hiu paus,🐜🪵Semut kayu,🐝🍯🏠Sarang madu,🦋🌸Kupu-kupu taman,🐦🌳Burung hutan,🐇🌾Kelinci sawah,🐃🌾Kerbau sawah,🌳🥭Pohon mangga,🌳🍊Pohon jeruk,🌳🍋Pohon lemon,🌴🍌Pohon pisang,🌸🍎Bunga apel,🪨🌊Batu karang,🌊🏖️Ombak pantai,💧🌧️Air hujan,💧🌊Air laut,⛰️❄️Puncak bersalju',
+normal:'🧑‍🍳🍕Koki piza,👨‍🔧📺Tukang servis TV,👨‍🔧📱Servis ponsel,🧺💰Jasa laundry,🍞👨‍🍳Pembuat roti,🌸✂️Merangkai bunga,🐟🔪Membersihkan ikan,🥥🔪Membelah kelapa,🌾✂️Memotong padi,🐄🪣Memerah susu,🥚🐔🧺Mengumpulkan telur,🌱🕳️Menanam benih,🌳✂️🌿Memangkas pohon,🍎🧺Memetik apel,🍓🧺Memetik stroberi,🍵🍃🧺Memetik teh,🎣🪱Memasang umpan,🏕️🔥🌙Malam di perkemahan,🚲🌄Gowes pagi,🏃👟Joging,🤸🧘Peregangan badan,🛌📱Rebahan main ponsel,🍿📺Maraton film,📚☕Membaca sambil ngopi,✍️📔Menulis jurnal,🎨🖼️Pameran lukisan,🎭👏Pertunjukan teater,🎪🤡Pertunjukan sirkus,🎡🎢Taman hiburan,🛍️🏬Jalan-jalan ke mal,🧳🏨Menginap di hotel,🛫🧳Berangkat liburan,🗺️🧭Mencari arah,📍🗺️Titik lokasi,🔦🌑Mati lampu,☔🚶Jalan berpayung',
+hard:'🧊🚶Sikap dingin,🔥❤️👥Kehangatan keluarga,🌳👨‍👩‍👧Pohon keluarga,🪜🏆Tangga kesuksesan,🕰️💨Waktu cepat berlalu,🌅✨Harapan baru,🌧️❤️Hati sedang mendung,🦋🤢Gugup berdebar,☁️9️⃣Sangat bahagia,🧠⚡Ide cemerlang,💡🧠Dapat ilham,🤝🕊️Berdamai,👣👣Mengikuti jejak,🌱💰Investasi'};
+const semua=[...Object.values(EM),...Object.values(FC)].flat(),adaA=new Set(semua.map(t=>t.split('|')[1].toLowerCase())),adaE=new Set(semua.map(t=>t.split('|')[0]));
+for(const lv in T)for(const item of T[lv].split(',')){const[,e,a]=item.match(/^(.*?)([A-Z].*)$/u);if(adaA.has(a.toLowerCase())||adaE.has(e))continue;adaA.add(a.toLowerCase());adaE.add(e);FC[lv].push(`${e}|${a}`)}
+egNew()})();
