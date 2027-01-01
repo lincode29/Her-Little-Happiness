@@ -439,3 +439,29 @@ label:has(>:is(#tkN,#tkCat,#pzN,#pzTh,#egP,#egLv,#egN,#dyLv,#dyN,#hcD,#pixP,#bPo
 :is(#tkN,#tkCat,#pzN,#pzTh,#egP,#egLv,#egN,#dyLv,#dyN,#hcD,#pixP,#bPola,.a-n){width:150px!important;flex:none;min-height:40px;border-radius:999px!important;padding:6px 14px!important;margin:0!important}
 :is(#gm-emoji,#gm-math,#gm-english) .row:has(>[data-n]){display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:290px;margin-inline:auto}
 :is(#gm-emoji,#gm-math,#gm-english) .row>[data-n]{min-width:0;margin:0;padding-inline:0}
+
+/* ===== Games: kombo dan lencana ===== */
+#seruW{position:fixed;top:72px;left:0;right:0;z-index:9998;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#seruW p{margin:0;background:#3b1f52;color:#fff;border:2px solid #ffd166;border-radius:999px;padding:6px 16px;font-weight:700;animation:seruPop .3s ease-out}
+@keyframes seruPop{from{transform:scale(.5);opacity:0}}
+.seru-hujan{position:fixed;inset:0;z-index:9999;overflow:hidden;pointer-events:none}
+.seru-hujan span{position:absolute;top:-40px;animation:seruJatuh 1.6s ease-in forwards}
+@keyframes seruJatuh{to{transform:translateY(110vh) rotate(360deg)}}
+.seru-papan{background:#3b1f52;color:#fff;border-radius:18px;padding:14px;margin:0 auto 14px;max-width:520px;text-align:center}
+.seru-papan progress{display:block;width:100%;margin:8px 0}
+.seru-lencana{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;font-size:1.5rem}
+.seru-lencana i{display:block;font-size:.65rem;font-style:normal}
+.seru-lencana .kunci{filter:grayscale(1);opacity:.4}
+@media (prefers-reduced-motion:reduce){.seru-hujan{display:none}#seruW p{animation:none}}
+.seru-papan progress{accent-color:#ffd166}
+
+/* ===== Games: kebun realistis ===== */
+#farm{max-width:520px;margin:0 auto;text-align:center}
+#fCv{width:100%;aspect-ratio:360/420;border-radius:18px;border:4px solid #8d5a34;touch-action:manipulation;cursor:pointer;display:block}
+.farm-hud{font-size:1.1rem}
+.farm-alat,.farm-benih{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+#farm button{min-height:46px;border-radius:12px;border:2px solid #8d5a34;background:#fff8e7;color:#4e2f1b;font-weight:700;cursor:pointer}
+#farm button small{display:block;font-weight:400}
+#farm button.on{background:#8d5a34;color:#fff}
+#farm button:disabled{opacity:.5}
+.farm-lama{margin-top:14px}
