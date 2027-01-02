@@ -1,5 +1,5 @@
 /* Cache offline: jaringan dulu, cache bila offline. Hanya file situs sendiri. */
-const N='hlh-v49',F=['./','index.html','style.css','letter-year.css','script.js','music-plus.js','config.js','letter-year.js','history.js','history.css','welcome.css','saran-kirim.js','music-shared.js','music-studio.js','music-search.js','music-library.js','music-extra.js','music-studio.css','music-offline.js','music-list.js','music-v3.js','music-collection.js','music-playlists.js','hero-photo.js'];
+const N='hlh-v50',F=['./','index.html','style.css','letter-year.css','script.js','music-plus.js','config.js','letter-year.js','history.js','history.css','welcome.css','saran-kirim.js','music-shared.js','music-studio.js','music-search.js','music-library.js','music-extra.js','music-studio.css','music-offline.js','music-list.js','music-v3.js','music-collection.js','music-playlists.js','hero-photo.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(N).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 /* Hapus cache versi lama: tanpa ini, saat offline bisa terpakai berkas lama. */
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('hlh-')&&x!==N).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
